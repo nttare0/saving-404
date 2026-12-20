@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 import { ThemeProvider } from "@/components/theme-provider"
+import { AuthProvider } from "@/components/auth/auth-provider"
+import { AuthGate } from "@/components/auth/auth-gate"
 import { WorkspaceProvider } from "@/store/workspace"
 import { AppShell } from "@/components/layout/app-shell"
 import { RouteEffects } from "@/components/layout/route-effects"
@@ -49,11 +51,15 @@ export function AppRoutes() {
 export default function App() {
   return (
     <ThemeProvider>
-      <WorkspaceProvider>
+      <AuthProvider>
         <BrowserRouter>
-          <AppRoutes />
+          <AuthGate>
+            <WorkspaceProvider>
+              <AppRoutes />
+            </WorkspaceProvider>
+          </AuthGate>
         </BrowserRouter>
-      </WorkspaceProvider>
+      </AuthProvider>
     </ThemeProvider>
   )
 }

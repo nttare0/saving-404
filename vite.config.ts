@@ -26,6 +26,9 @@ export default defineConfig({
           if (id.includes("d3-") || id.includes("motion") || id.includes("@number-flow")) {
             return "charts"
           }
+          if (id.includes("@supabase")) {
+            return "supabase"
+          }
           if (id.includes("@radix-ui") || id.includes("sonner") || id.includes("lucide-react")) {
             return "ui"
           }

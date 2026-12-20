@@ -4,6 +4,7 @@ import { Sidebar } from "@/components/layout/sidebar"
 import { Topbar } from "@/components/layout/topbar"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { AppToaster } from "@/components/common/app-toaster"
+import { SyncBanner } from "@/components/layout/sync-banner"
 
 export function AppShell() {
   const location = useLocation()
@@ -25,6 +26,7 @@ export function AppShell() {
         <Topbar />
         <MobileNav />
         <main id="main-content" className="mx-auto w-full max-w-[1160px] flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:pb-20 lg:pt-9">
+          <SyncBanner />
           <Outlet />
         </main>
         <footer className="mx-auto w-full max-w-[1160px] px-4 pb-28 sm:px-6 lg:px-10 lg:pb-8">
