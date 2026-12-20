@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Plus, UserPlus, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -41,9 +41,9 @@ export function CircleDialog({
   const [memberIds, setMemberIds] = useState<string[]>([])
   const [newName, setNewName] = useState("")
   const [newPhone, setNewPhone] = useState("")
+  const contentRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!open) return
+  function resetForm() {
     setName("")
     setPurpose("")
     setContribution("")
@@ -51,6 +51,10 @@ export function CircleDialog({
     setMemberIds([])
     setNewName("")
     setNewPhone("")
+  }
+
+  useEffect(() => {
+    if (open) resetForm()
   }, [open])
 
   const amount = typeof contribution === "number" ? contribution : 0
@@ -73,7 +77,7 @@ export function CircleDialog({
     toast.success("Member added", { description: `${trimmed} can now be added to a circle.` })
   }
 
-  function submit(event: React.FormEvent) {
+  function submit(event: React.FormEvent, createAnother = false) {
     event.preventDefault()
     if (!canSubmit) return
     addCircle({
@@ -84,14 +88,24 @@ export function CircleDialog({
       memberIds,
     })
     toast.success("Circle created", {
-      description: `${name.trim()} is ready with ${memberIds.length} members.`,
+      description: createAnother
+        ? `${name.trim()} is ready. Add the next circle below.`
+        : `${name.trim()} is ready with ${memberIds.length} members.`,
     })
+    if (createAnother) {
+      resetForm()
+      contentRef.current?.scrollTo({ top: 0, behavior: "smooth" })
+      return
+    }
     onOpenChange(false)
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-2xl border-border/80 p-0 sm:max-w-[520px]">
+      <DialogContent
+        ref={contentRef}
+        className="max-h-[92dvh] overflow-y-auto rounded-2xl border-border/80 p-0 sm:max-w-[520px]"
+      >
         <form onSubmit={submit}>
           <DialogHeader className="border-b border-border/60 px-5 py-4 text-left">
             <DialogTitle className="flex items-center gap-2 text-[17px] tracking-[-0.02em]">
@@ -234,6 +248,15 @@ export function CircleDialog({
           <DialogFooter className="border-t border-border/60 px-5 py-4">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={(event) => submit(event, true)}
+              disabled={!canSubmit}
+            >
+              <Plus className="size-4" />
+              Create &amp; add another
             </Button>
             <Button type="submit" disabled={!canSubmit}>
               <Plus className="size-4" />

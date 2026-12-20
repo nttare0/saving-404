@@ -46,6 +46,7 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
   const [confirm, setConfirm] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [confirmationNeeded, setConfirmationNeeded] = useState(false)
   const [busy, setBusy] = useState(false)
 
   function changeMode(next: Mode) {
@@ -53,6 +54,7 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
     setSent(null)
     setError(null)
     setNotice(null)
+    setConfirmationNeeded(false)
     setPassword("")
     setConfirm("")
   }
@@ -80,7 +82,12 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
     try {
       if (mode === "signin") {
         const result = await signIn(cleanEmail, password)
-        if (result.error) setError(result.error)
+        if (result.error) {
+          setError(result.error)
+          setConfirmationNeeded(Boolean(result.needsConfirmation))
+          return
+        }
+        setConfirmationNeeded(false)
         return
       }
       if (mode === "signup") {
@@ -109,8 +116,12 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
     setBusy(true)
     try {
       const result = await resendConfirmation(email.trim().toLowerCase())
-      if (result.error) setError(result.error)
-      else setNotice("A fresh confirmation email is on its way.")
+      if (result.error) {
+        setError(result.error)
+      } else {
+        setNotice("A fresh confirmation email is on its way.")
+        setConfirmationNeeded(false)
+      }
     } finally {
       setBusy(false)
     }
@@ -296,6 +307,29 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
                   <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
                     {error}
                   </p>
+                ) : null}
+
+                {notice ? (
+                  <p
+                    role="status"
+                    className="flex items-start gap-2 rounded-lg bg-emerald-500/10 px-3 py-2.5 text-sm text-emerald-700 dark:text-emerald-300"
+                  >
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+                    {notice}
+                  </p>
+                ) : null}
+
+                {confirmationNeeded ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-9 w-full"
+                    onClick={resend}
+                    disabled={busy}
+                  >
+                    {busy ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />}
+                    Resend confirmation email
+                  </Button>
                 ) : null}
 
                 <Button type="submit" className="h-10 w-full" disabled={busy}>

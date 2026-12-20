@@ -99,7 +99,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { error: "Accounts are not configured." }
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    return { error: error ? friendlyAuthError(error.message) : null }
+    return {
+      error: error ? friendlyAuthError(error.message) : null,
+      needsConfirmation: Boolean(error?.message.toLowerCase().includes("email not confirmed")),
+    }
   }, [])
 
   const signUp = useCallback(async (email: string, password: string): Promise<AuthResult> => {

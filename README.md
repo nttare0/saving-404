@@ -32,7 +32,9 @@ goal, deposit, expense, member, circle, loan, and budget figure is entered by yo
 
 ### Group saving
 - A separate group area for circles, contributions, payouts, and loans.
-- Create a circle, add members inline, and set the contribution and cadence.
+- Create as many circles as you need, each with its own ledger and payout order.
+- Create a circle, add members inline, and set the contribution and cadence. Use
+  **Create & add another** to set up several circles in one pass.
 - Member ledgers with paid-to-date, arrears, and rotating payout order.
 - Group loans with simple interest, due dates, and recorded repayments.
 - Empty-first: no sample circles, members, or loans. Group money never appears in your

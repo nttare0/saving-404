@@ -419,7 +419,7 @@ export function SettingsPage() {
             </div>
           </Panel>
 
-          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.7 · Kigali, Rwanda</p>
+          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.8 · Kigali, Rwanda</p>
         </div>
       </div>
     </div>
