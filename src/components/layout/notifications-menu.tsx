@@ -54,7 +54,7 @@ export function NotificationsMenu() {
         icon: Coins,
         title: `${formatMoney(monthSaved)} saved this month`,
         detail: `${formatMoney(budgets.spent)} spent · ${formatMoney(budgets.setAside)} set aside`,
-        href: "/savings",
+        href: "/vault",
         tone: "warning" as const,
       })
     }
