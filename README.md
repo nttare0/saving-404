@@ -8,29 +8,31 @@ francs (RWF). Everything is stored in `localStorage`; nothing is sent to a serve
 ### Home
 - Total saved, savings this month, and money left in the budget.
 - Savings balance chart for the last 6 or 12 months.
-- Budget summary by needs, wants, and savings.
-- Goal progress and the five most recent deposits.
+- Budget summary by needs, wants, and the monthly savings target.
+- Goal progress and recent activity, with a link to the full log.
 
 ### Savings
-- Personal goals with a target, deadline, and progress.
+- Personal goals you can create, rename, retarget, and delete.
 - A two-step **Save money** flow: enter an amount, choose a goal.
 - Quick amounts and a number pad on mobile.
+- Withdraw from a goal, validated against what is saved.
 - Monthly auto-save, round-ups, and a projected finish date for each goal.
-- A log of every deposit, auto-save, and round-up.
+- A full activity log with source filters: deposits, auto-save, round-ups, and withdrawals.
 
 ### Budget
 - 50/30/20 and zero-based methods, switchable at any time.
 - Category limits with green, amber, and red progress states.
 - Add a category with a bucket, icon, and monthly limit.
-- Add an expense and preview how it affects that category's limit.
-- Unused money either rolls into next month or moves to savings.
-- Income, allocated, and unallocated totals.
+- Add an expense, preview its effect, then edit or remove it from the ledger.
+- Unused money either rolls into next month or moves to savings, with a manual apply step.
+- Income, allocated, unallocated, and a monthly savings target.
+- Savings deposits counted separately from spending.
 
 ### Settings
 - Profile name, phone, and email.
 - Light, dark, or system theme.
-- Reminder preferences.
-- Export the workspace as JSON, or reset to the demo data.
+- Reminder preferences, surfaced as alerts in the bell menu.
+- Export the workspace as JSON, import a backup, or reset to the demo data.
 
 ## Group saving is disabled
 
@@ -86,7 +88,8 @@ src/
 
 ## Demo data
 
-Three personal goals, ten budget categories, and six savings deposits. Reset from
+Three personal goals, eight spending categories, five expense records, and six savings
+deposits. Reset from
 **Settings → Data → Reset demo data**.
 
 ## Deploy

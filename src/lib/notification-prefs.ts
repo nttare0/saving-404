@@ -5,25 +5,25 @@ export const notificationOptions = [
   {
     id: "savings",
     label: "Savings reminders",
-    description: "Two days before your monthly auto-save.",
+    description: "When auto-save is paused before the monthly deposit.",
     default: true,
   },
   {
     id: "milestones",
     label: "Goal milestones",
-    description: "When a goal gets close to its target.",
+    description: "When a goal is at 90% or more of its target.",
     default: true,
   },
   {
     id: "budget",
     label: "Budget check-ins",
-    description: "When a category gets close to its limit.",
+    description: "When a category reaches 78% of its limit.",
     default: true,
   },
   {
     id: "digest",
     label: "Monthly money digest",
-    description: "A short summary of savings and spending.",
+    description: "A month-to-date summary in the bell menu.",
     default: false,
   },
 ] as const

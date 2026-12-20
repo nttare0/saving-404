@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Check, Download, Monitor, Moon, RotateCcw, ShieldCheck, Sun } from "lucide-react"
+import { Check, Download, Monitor, Moon, RotateCcw, ShieldCheck, Sun, Upload } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { Panel } from "@/components/common/panel"
 import { MemberAvatar } from "@/components/common/member-avatar"
@@ -47,13 +47,15 @@ const themeOptions = [
 ]
 
 export function SettingsPage() {
-  const { workspace, updateProfile, resetWorkspace } = useWorkspace()
+  const { workspace, updateProfile, resetWorkspace, importWorkspace } = useWorkspace()
   const { theme, resolvedTheme, setTheme } = useTheme()
   const [name, setName] = useState(workspace.profile.name)
   const [email, setEmail] = useState(workspace.profile.email)
   const [phone, setPhone] = useState(workspace.profile.phone)
   const [confirmReset, setConfirmReset] = useState(false)
   const [notifications, setNotifications] = useState<NotificationPrefs>(loadNotificationPrefs)
+  const [importing, setImporting] = useState(false)
+  const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     setName(workspace.profile.name)
@@ -81,6 +83,27 @@ export function SettingsPage() {
     link.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     toast.success("Workspace exported", { description: "A JSON copy was downloaded." })
+  }
+
+  async function importData(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ""
+    if (!file) return
+    setImporting(true)
+    try {
+      const parsed: unknown = JSON.parse(await file.text())
+      if (!importWorkspace(parsed)) {
+        toast.error("Could not import that file", {
+          description: "Choose a JSON backup exported from Saving 404.",
+        })
+        return
+      }
+      toast.success("Workspace imported", { description: "Your backup is now loaded." })
+    } catch {
+      toast.error("Could not read that file", { description: "The file is not valid JSON." })
+    } finally {
+      setImporting(false)
+    }
   }
 
   function handleReset() {
@@ -229,21 +252,43 @@ export function SettingsPage() {
                 </div>
               ))}
             </div>
+            <p className="mt-3 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
+              Alerts appear in the bell menu. This demo does not send email or push notifications.
+            </p>
           </Panel>
 
-          <Panel title="Data" description="Export or reset the demo.">
+          <Panel title="Data" description="Export, restore a backup, or reset the demo.">
             <div className="space-y-3">
               <div className="rounded-lg bg-muted/40 px-3.5 py-3">
                 <p className="text-xs font-medium">Saved records</p>
                 <p className="num mt-1 text-xs text-muted-foreground">
                   {workspace.goals.length} goals · {workspace.budget.categories.length} categories ·{" "}
-                  {workspace.vaultLog.length} deposits
+                  {workspace.vaultLog.length} savings entries · {workspace.expenses.length} expenses
                 </p>
               </div>
 
               <Button variant="outline" className="h-10 w-full justify-start gap-2 rounded-lg" onClick={exportData}>
                 <Download className="size-4" />
                 Export as JSON
+              </Button>
+
+              <input
+                ref={importRef}
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                onChange={importData}
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+              <Button
+                variant="outline"
+                className="h-10 w-full justify-start gap-2 rounded-lg"
+                onClick={() => importRef.current?.click()}
+                disabled={importing}
+              >
+                <Upload className="size-4" />
+                {importing ? "Importing…" : "Import JSON"}
               </Button>
 
               <Button
@@ -267,7 +312,7 @@ export function SettingsPage() {
             </div>
           </Panel>
 
-          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.3 · Kigali, Rwanda</p>
+          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.4 · Kigali, Rwanda</p>
         </div>
       </div>
     </div>

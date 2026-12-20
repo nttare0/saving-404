@@ -3,6 +3,7 @@ import {
   type Circle,
   type Contribution,
   type Loan,
+  type VaultEntry,
   type Workspace,
   loanInterest,
   loanStatus,
@@ -123,20 +124,40 @@ export function loanRows(loans: Loan[]) {
 
 export type LoanRow = ReturnType<typeof loanRows>[number]
 
-export function budgetTotals(categories: BudgetCategory[], income: number) {
-  const spent = categories.reduce((total, category) => total + category.spent, 0)
-  const allocated = categories.reduce((total, category) => total + category.cap, 0)
+export function budgetTotals(
+  categories: BudgetCategory[],
+  income: number,
+  savingsTarget = 0,
+  setAside = 0,
+) {
+  // Savings are a transfer, not spending. Keep them out of category spend and add
+  // them back through the target/deposit figures.
+  const spendingCategories = categories.filter((category) => category.bucket !== "savings")
+  const spent = spendingCategories.reduce((total, category) => total + category.spent, 0)
+  const allocated =
+    spendingCategories.reduce((total, category) => total + category.cap, 0) + savingsTarget
   const unallocated = income - allocated
-  const remaining = income - spent
-  const unused = categories.reduce(
+  const committed = spent + Math.max(savingsTarget, setAside)
+  const remaining = income - committed
+  const unused = spendingCategories.reduce(
     (total, category) => total + Math.max(0, category.cap - category.spent),
     0,
   )
-  const overspent = categories.reduce(
+  const overspent = spendingCategories.reduce(
     (total, category) => total + Math.max(0, category.spent - category.cap),
     0,
   )
-  return { spent, allocated, unallocated, remaining, unused, overspent }
+  return {
+    spent,
+    allocated,
+    unallocated,
+    committed,
+    remaining,
+    unused,
+    overspent,
+    savingsTarget,
+    setAside,
+  }
 }
 
 export function bucketTotals(categories: BudgetCategory[]) {
@@ -295,6 +316,10 @@ export function vaultSummary(workspace: Workspace) {
   }
 }
 
+export function signedVaultAmount(entry: VaultEntry) {
+  return entry.source === "withdrawal" ? -entry.amount : entry.amount
+}
+
 export function monthToDateSavings(workspace: Workspace) {
   const now = new Date()
   return workspace.vaultLog
@@ -302,7 +327,20 @@ export function monthToDateSavings(workspace: Workspace) {
       const date = new Date(entry.date)
       return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()
     })
-    .reduce((total, entry) => total + entry.amount, 0)
+    .reduce((total, entry) => total + signedVaultAmount(entry), 0)
+}
+
+export function savingsByGoal(workspace: Workspace) {
+  const now = new Date()
+  const deposited = new Map<string, number>()
+  for (const entry of workspace.vaultLog) {
+    const date = new Date(entry.date)
+    if (date.getFullYear() !== now.getFullYear() || date.getMonth() !== now.getMonth()) continue
+    deposited.set(entry.goalId, (deposited.get(entry.goalId) ?? 0) + signedVaultAmount(entry))
+  }
+  return workspace.goals
+    .map((goal) => ({ goal, deposited: deposited.get(goal.id) ?? 0 }))
+    .sort((a, b) => b.deposited - a.deposited)
 }
 
 export function vaultActivity(workspace: Workspace, limit = 6) {
@@ -314,7 +352,15 @@ export function vaultActivity(workspace: Workspace, limit = 6) {
       return {
         ...entry,
         goalName: goal?.name ?? "Personal savings",
-        reference: entry.source === "auto-save" ? "Auto-save" : entry.source === "round-up" ? "Round-up" : "Top-up",
+        reference:
+          entry.source === "auto-save"
+            ? "Auto-save"
+            : entry.source === "round-up"
+              ? "Round-up"
+              : entry.source === "withdrawal"
+                ? "Withdrawal"
+                : "Deposit",
+        direction: entry.source === "withdrawal" ? ("out" as const) : ("in" as const),
       }
     })
 }

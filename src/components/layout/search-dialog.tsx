@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Search, Target } from "lucide-react"
+import { PiggyBank, Receipt, Search, Target, Wallet } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,8 @@ import {
 import { cn } from "@/lib/utils"
 import { allNav } from "@/components/layout/nav-config"
 import { useWorkspace } from "@/store/workspace"
-import { formatMoney } from "@/lib/format"
+import { formatDate, formatMoney } from "@/lib/format"
+import { categoryIcons } from "@/lib/category-icons"
 
 export function SearchDialog({
   open,
@@ -44,6 +45,7 @@ export function SearchDialog({
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase()
+    const typed = term.length > 0
     const pages = allNav
       .filter((item) => !term || item.label.toLowerCase().includes(term) || item.description.toLowerCase().includes(term))
       .map((item) => ({
@@ -64,8 +66,69 @@ export function SearchDialog({
         icon: Target,
         kind: "goal" as const,
       }))
-    return [...pages, ...goals]
-  }, [query, workspace.goals])
+    const categories = typed
+      ? workspace.budget.categories
+          .filter((category) => category.name.toLowerCase().includes(term))
+          .map((category) => ({
+            id: category.id,
+            label: category.name,
+            detail: `Budget · ${formatMoney(category.spent)} of ${formatMoney(category.cap)}`,
+            to: "/budget",
+            icon: categoryIcons[category.icon] ?? Wallet,
+            kind: "category" as const,
+          }))
+      : []
+    const deposits = typed
+      ? workspace.vaultLog
+          .slice(0, 10)
+          .map((entry) => {
+            const goal = workspace.goals.find((item) => item.id === entry.goalId)
+            return {
+              id: entry.id,
+              label: goal?.name ?? "Personal savings",
+              detail: `${entry.source === "withdrawal" ? "Withdrawal" : "Deposit"} · ${formatMoney(entry.amount)} · ${formatDate(entry.date)}`,
+              to: "/savings",
+              icon: PiggyBank,
+              kind: "deposit" as const,
+            }
+          })
+          .filter((entry) => entry.label.toLowerCase().includes(term) || entry.detail.toLowerCase().includes(term))
+      : []
+    const expenses = typed
+      ? workspace.expenses
+          .slice(0, 10)
+          .map((expense) => {
+            const category = workspace.budget.categories.find((item) => item.id === expense.categoryId)
+            return {
+              id: expense.id,
+              label: expense.note || category?.name || "Expense",
+              detail: `Expense · ${formatMoney(expense.amount)} · ${formatDate(expense.date)}`,
+              to: "/budget",
+              icon: Receipt,
+              kind: "expense" as const,
+            }
+          })
+          .filter((expense) => expense.label.toLowerCase().includes(term))
+      : []
+    const settings = typed
+      ? [
+          { label: "Profile", detail: "Name, email and phone" },
+          { label: "Appearance", detail: "Light, dark, or system theme" },
+          { label: "Notifications", detail: "Alerts and reminders" },
+          { label: "Data", detail: "Export, import, or reset" },
+        ]
+          .filter((section) => section.label.toLowerCase().includes(term))
+          .map((section) => ({
+            id: section.label,
+            label: section.label,
+            detail: `Settings · ${section.detail}`,
+            to: "/settings",
+            icon: Search,
+            kind: "settings" as const,
+          }))
+      : []
+    return [...pages, ...goals, ...categories, ...deposits, ...expenses, ...settings]
+  }, [query, workspace])
 
   function select(to: string) {
     navigate(to)
@@ -77,7 +140,7 @@ export function SearchDialog({
       <DialogContent className="top-[16%] max-w-[520px] translate-y-0 gap-0 overflow-hidden rounded-2xl border-border/80 p-0">
         <DialogTitle className="sr-only">Search Saving 404</DialogTitle>
         <DialogDescription className="sr-only">
-          Jump to a page or savings goal.
+          Jump to a page, goal, category, or record.
         </DialogDescription>
         <div className="flex items-center gap-2.5 border-b border-border/70 px-4">
           <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -101,7 +164,7 @@ export function SearchDialog({
                 select(results[active].to)
               }
             }}
-            placeholder="Search pages and goals…"
+            placeholder="Search pages, goals, and records…"
             aria-label="Search"
             className="h-14 w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
             autoFocus
@@ -141,7 +204,7 @@ export function SearchDialog({
             <div className="px-3 py-10 text-center">
               <p className="text-sm font-medium">No results for “{query}”</p>
               <p className="mt-1 text-[13px] text-muted-foreground">
-                Try a goal name, or a page like Budget.
+                Try a goal, a category, or a page like Budget.
               </p>
             </div>
           )}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { Bell, PiggyBank, Target, WalletCards } from "lucide-react"
+import { Bell, Coins, PiggyBank, Target, WalletCards } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useWorkspace } from "@/store/workspace"
-import { usageTone, budgetTotals } from "@/lib/analytics"
+import { usageTone, budgetTotals, monthToDateSavings } from "@/lib/analytics"
 import { formatMoney } from "@/lib/format"
 import {
   NOTIFICATIONS_EVENT,
@@ -33,7 +33,12 @@ export function NotificationsMenu() {
   }, [])
 
   const alerts = useMemo(() => {
-    const budgets = budgetTotals(workspace.budget.categories, workspace.budget.monthlyIncome)
+    const budgets = budgetTotals(
+      workspace.budget.categories,
+      workspace.budget.monthlyIncome,
+      workspace.budget.savingsTarget,
+      monthToDateSavings(workspace),
+    )
     const capAlerts = workspace.budget.categories.filter(
       (category) => usageTone((category.spent / Math.max(1, category.cap)) * 100) !== "ok",
     )
@@ -41,7 +46,18 @@ export function NotificationsMenu() {
       .map((goal) => ({ goal, pct: (goal.saved / Math.max(1, goal.target)) * 100 }))
       .filter(({ pct }) => pct >= 90 && pct < 100)
       .sort((a, b) => b.pct - a.pct)
+    const monthSaved = monthToDateSavings(workspace)
     const items = []
+    if (prefs.digest) {
+      items.push({
+        id: "digest",
+        icon: Coins,
+        title: `${formatMoney(monthSaved)} saved this month`,
+        detail: `${formatMoney(budgets.spent)} spent · ${formatMoney(budgets.setAside)} set aside`,
+        href: "/savings",
+        tone: "warning" as const,
+      })
+    }
     if (prefs.budget && capAlerts.length) {
       items.push({
         id: "budget",

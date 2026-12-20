@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { CalendarClock, Laptop, Plane, Plus, Shield, Target, Wallet, type LucideIcon } from "lucide-react"
+import { ArrowDownLeft, CalendarClock, Coins, Pencil, PiggyBank, Plus } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { Panel } from "@/components/common/panel"
 import { ProgressBar } from "@/components/common/progress-bar"
@@ -10,22 +10,50 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { SavingsAreaChart } from "@/components/charts/savings-area"
 import { GoalDialog } from "@/components/dialogs/goal-dialog"
+import { GoalFormDialog } from "@/components/dialogs/goal-form-dialog"
 import { useWorkspace } from "@/store/workspace"
-import { monthToDateSavings, personalTrend } from "@/lib/analytics"
+import { monthToDateSavings, personalTrend, vaultActivity } from "@/lib/analytics"
 import { daysBetween, formatDate, formatMoney } from "@/lib/format"
+import { goalIcon } from "@/lib/goal-icons"
+import type { Goal } from "@/lib/data"
 import { cn } from "@/lib/utils"
 
-const iconMap: Record<string, LucideIcon> = {
-  shield: Shield,
-  laptop: Laptop,
-  plane: Plane,
-  wallet: Wallet,
-}
+type ActivityFilter = "all" | "top-up" | "auto-save" | "round-up" | "withdrawal"
+
+const activityFilters: { id: ActivityFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "top-up", label: "Deposits" },
+  { id: "auto-save", label: "Auto-save" },
+  { id: "round-up", label: "Round-ups" },
+  { id: "withdrawal", label: "Withdrawals" },
+]
+
+const activityMeta = {
+  "auto-save": { label: "Auto-save", icon: PiggyBank, tone: "bg-primary/10 text-primary" },
+  "round-up": {
+    label: "Round-up",
+    icon: Coins,
+    tone: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  },
+  "top-up": {
+    label: "Deposit",
+    icon: Plus,
+    tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  },
+  withdrawal: {
+    label: "Withdrawal",
+    icon: ArrowDownLeft,
+    tone: "bg-rose-500/10 text-rose-600 dark:text-rose-300",
+  },
+} as const
 
 export function VaultPage() {
   const { workspace, updateVault } = useWorkspace()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [goalId, setGoalId] = useState<string | undefined>()
+  const [formOpen, setFormOpen] = useState(false)
+  const [editingGoal, setEditingGoal] = useState<Goal | undefined>()
+  const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all")
   const [monthlyDraft, setMonthlyDraft] = useState<number | "">(workspace.vault.monthlyAmount)
 
   const personal = workspace.goals.reduce((sum, goal) => sum + goal.saved, 0)
@@ -35,6 +63,13 @@ export function VaultPage() {
   const completed = workspace.goals.filter((goal) => goal.saved >= goal.target).length
   const thisMonth = monthToDateSavings(workspace)
   const trend = useMemo(() => personalTrend(personal, thisMonth), [personal, thisMonth])
+  const activity = useMemo(
+    () =>
+      vaultActivity(workspace, 100).filter(
+        (entry) => activityFilter === "all" || entry.source === activityFilter,
+      ),
+    [workspace, activityFilter],
+  )
   const monthly = workspace.vault.autoSave ? workspace.vault.monthlyAmount : 0
   const monthsToFinish = monthly > 0 ? Math.ceil(remaining / monthly) : 0
   const projection = new Date()
@@ -43,6 +78,11 @@ export function VaultPage() {
   function openGoal(id?: string) {
     setGoalId(id)
     setDialogOpen(true)
+  }
+
+  function openGoalForm(goal?: Goal) {
+    setEditingGoal(goal)
+    setFormOpen(true)
   }
 
   function saveMonthly() {
@@ -57,9 +97,13 @@ export function VaultPage() {
         title="Savings"
         description="Set targets, track each goal, and automate a monthly deposit."
         actions={
-          <Button className="h-10 gap-1.5 rounded-lg sm:h-9" onClick={() => openGoal()}>
+          <Button
+            variant="outline"
+            className="h-10 gap-1.5 rounded-lg sm:h-9"
+            onClick={() => openGoalForm()}
+          >
             <Plus className="size-4" />
-            Save money
+            New goal
           </Button>
         }
       />
@@ -111,7 +155,7 @@ export function VaultPage() {
           <div className="space-y-2">
             {workspace.goals.map((goal) => {
               const pct = (goal.saved / Math.max(1, goal.target)) * 100
-              const Icon = iconMap[goal.icon] ?? Target
+              const Icon = goalIcon(goal.icon)
               const days = daysBetween(new Date(), new Date(goal.deadline))
               const monthsLeft = Math.max(1, Math.ceil(days / 30))
               const pace = Math.max(0, (goal.target - goal.saved) / monthsLeft)
@@ -160,22 +204,49 @@ export function VaultPage() {
                           {formatDate(goal.deadline, "long")}
                           {days >= 0 ? ` · ${days} days left` : " · past due"}
                         </p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-10 gap-1 rounded-lg px-3 text-xs text-primary hover:border-primary/25 hover:bg-primary/[0.04] hover:text-primary sm:h-9"
-                          onClick={() => openGoal(goal.id)}
-                          disabled={done}
-                        >
-                          <Plus className="size-3.5" />
-                          Save
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-10 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+                            onClick={() => openGoalForm(goal)}
+                            aria-label={`Edit ${goal.name}`}
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-10 gap-1 rounded-lg px-3 text-xs text-primary hover:border-primary/25 hover:bg-primary/[0.04] hover:text-primary sm:h-9"
+                            onClick={() => openGoal(goal.id)}
+                            disabled={done}
+                          >
+                            <Plus className="size-3.5" />
+                            Save
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               )
             })}
+            {workspace.goals.length === 0 ? (
+              <div className="px-2 py-8 text-center">
+                <p className="text-sm font-medium">No goals yet</p>
+                <p className="mt-1 text-[13px] text-muted-foreground">
+                  Create a goal, then save toward it.
+                </p>
+                <Button
+                  variant="outline"
+                  className="mt-3 h-10 rounded-lg"
+                  onClick={() => openGoalForm()}
+                >
+                  <Plus className="size-4" />
+                  New goal
+                </Button>
+              </div>
+            ) : null}
           </div>
         </Panel>
 
@@ -264,7 +335,79 @@ export function VaultPage() {
         </div>
       </div>
 
+      <Panel
+        title="Activity"
+        description="Every deposit and withdrawal, newest first."
+        action={
+          <div className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto px-1" role="group" aria-label="Filter activity">
+            {activityFilters.map((filter) => {
+              const selected = activityFilter === filter.id
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setActivityFilter(filter.id)}
+                  className={cn(
+                    "h-9 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                    selected
+                      ? "border-primary/25 bg-primary/[0.07] text-primary"
+                      : "border-border/70 text-muted-foreground hover:border-border hover:text-foreground",
+                  )}
+                >
+                  {filter.label}
+                </button>
+              )
+            })}
+          </div>
+        }
+        bodyClassName="p-2 sm:p-2.5"
+      >
+        {activity.length > 0 ? (
+          <div className="divide-y divide-border/50">
+            {activity.map((item) => {
+              const meta = activityMeta[item.source]
+              const Icon = meta.icon
+              return (
+                <div key={item.id} className="flex items-center gap-3 px-1 py-3 sm:px-2">
+                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", meta.tone)}>
+                    <Icon className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{item.goalName}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {meta.label} · {formatDate(item.date)}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "num text-sm font-medium",
+                      item.direction === "in"
+                        ? "text-emerald-700 dark:text-emerald-300"
+                        : "text-rose-600 dark:text-rose-300",
+                    )}
+                  >
+                    {item.direction === "in" ? "+" : "−"}
+                    {formatMoney(item.amount)}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="px-3 py-10 text-center">
+            <p className="text-sm font-medium">Nothing here yet</p>
+            <p className="mt-1 text-[13px] text-muted-foreground">
+              {activityFilter === "all"
+                ? "Save once and it will show up here."
+                : "No entries match this filter."}
+            </p>
+          </div>
+        )}
+      </Panel>
+
       <GoalDialog open={dialogOpen} onOpenChange={setDialogOpen} defaultGoalId={goalId} />
+      <GoalFormDialog open={formOpen} onOpenChange={setFormOpen} goal={editingGoal} />
     </div>
   )
 }

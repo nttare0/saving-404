@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -23,29 +24,39 @@ import { ProgressBar } from "@/components/common/progress-bar"
 import { useWorkspace } from "@/store/workspace"
 import { formatMoney } from "@/lib/format"
 import { usageTone } from "@/lib/analytics"
+import type { Expense } from "@/lib/data"
 import { categoryIcons } from "@/lib/category-icons"
 import { cn } from "@/lib/utils"
 
 export function ExpenseDialog({
   open,
   onOpenChange,
+  expense,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  expense?: Expense
 }) {
-  const { workspace, updateCategory } = useWorkspace()
-  const [categoryId, setCategoryId] = useState(workspace.budget.categories[0]?.id ?? "")
-  const [amount, setAmount] = useState<number | "">("")
+  const { workspace, addExpense, updateExpense } = useWorkspace()
+  const [categoryId, setCategoryId] = useState(
+    expense?.categoryId ?? workspace.budget.categories[0]?.id ?? "",
+  )
+  const [amount, setAmount] = useState<number | "">(expense?.amount ?? "")
+  const [note, setNote] = useState(expense?.note ?? "")
 
   useEffect(() => {
     if (!open) return
-    setCategoryId(workspace.budget.categories[0]?.id ?? "")
-    setAmount("")
-  }, [open, workspace.budget.categories])
+    setCategoryId(expense?.categoryId ?? workspace.budget.categories[0]?.id ?? "")
+    setAmount(expense?.amount ?? "")
+    setNote(expense?.note ?? "")
+  }, [open, expense, workspace.budget.categories])
 
+  const editing = Boolean(expense)
   const category = workspace.budget.categories.find((item) => item.id === categoryId)
   const entered = typeof amount === "number" ? amount : 0
-  const nextSpent = (category?.spent ?? 0) + entered
+  const sameCategory = expense?.categoryId === category?.id
+  const nextSpent =
+    (category?.spent ?? 0) - (sameCategory && expense ? expense.amount : 0) + entered
   const nextPct = category ? (nextSpent / Math.max(1, category.cap)) * 100 : 0
   const tone = usageTone(nextPct)
   const canSubmit = Boolean(category) && entered > 0
@@ -53,10 +64,17 @@ export function ExpenseDialog({
   function submit(event: React.FormEvent) {
     event.preventDefault()
     if (!category || entered <= 0) return
-    updateCategory(category.id, { spent: nextSpent })
-    toast.success("Expense added", {
-      description: `${formatMoney(entered)} added to ${category.name}.`,
-    })
+    if (expense) {
+      updateExpense(expense.id, { categoryId: category.id, amount: entered, note })
+      toast.success("Expense updated", {
+        description: `${formatMoney(entered)} in ${category.name}.`,
+      })
+    } else {
+      addExpense({ categoryId: category.id, amount: entered, note })
+      toast.success("Expense added", {
+        description: `${formatMoney(entered)} added to ${category.name}.`,
+      })
+    }
     onOpenChange(false)
   }
 
@@ -70,10 +88,12 @@ export function ExpenseDialog({
               <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Receipt className="size-4" />
               </span>
-              Add an expense
+              {editing ? "Edit expense" : "Add an expense"}
             </DialogTitle>
             <DialogDescription>
-              See how it affects the limit you set.
+              {editing
+                ? "Change the amount, category, or note."
+                : "See how it affects the limit you set."}
             </DialogDescription>
           </DialogHeader>
 
@@ -117,6 +137,18 @@ export function ExpenseDialog({
                   </Button>
                 ))}
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="expense-note">Note</Label>
+              <Input
+                id="expense-note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                placeholder="Market run (optional)"
+                maxLength={60}
+                className="h-11 rounded-xl"
+              />
             </div>
 
             {category ? (
@@ -164,7 +196,7 @@ export function ExpenseDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={!canSubmit} className="h-11 w-full sm:h-10 sm:w-auto">
-              Add expense
+              {editing ? "Save changes" : "Add expense"}
             </Button>
           </DialogFooter>
         </form>
