@@ -56,6 +56,7 @@ export function OverviewPage() {
     monthSaved,
   )
   const budgetPct = (budget.committed / Math.max(1, workspace.budget.monthlyIncome)) * 100
+  const hasBudget = workspace.budget.monthlyIncome > 0 || workspace.budget.categories.length > 0
   const trend = useMemo(() => personalTrend(vault.saved, monthSaved), [vault.saved, monthSaved])
   const chartData = range === "6m" ? trend.slice(-6) : trend
   const activity = useMemo(() => vaultActivity(workspace, 5), [workspace])
@@ -77,7 +78,11 @@ export function OverviewPage() {
     <div className="space-y-5">
       <PageHeader
         eyebrow={formatDate(new Date(), "long")}
-        title={`${greeting()}, ${workspace.profile.firstName}`}
+        title={
+          workspace.profile.firstName
+            ? `${greeting()}, ${workspace.profile.firstName}`
+            : "Welcome to Saving 404"
+        }
       />
 
       <div className="grid gap-3 md:grid-cols-3">
@@ -86,7 +91,11 @@ export function OverviewPage() {
           label="Total saved"
           value={formatMoney(vault.saved)}
           icon={PiggyBank}
-          hint={`${workspace.goals.length} goals · ${vault.completed} funded`}
+          hint={
+            workspace.goals.length
+              ? `${workspace.goals.length} goals · ${vault.completed} funded`
+              : "No goals yet"
+          }
         />
         <StatCard
           label="This month"
@@ -104,7 +113,11 @@ export function OverviewPage() {
           icon={WalletCards}
           delta={`${formatPercent(budgetPct)} committed`}
           deltaTone={budgetPct >= 100 ? "negative" : budgetPct >= 78 ? "neutral" : "positive"}
-          hint={`${formatMoney(budget.spent)} spent · ${formatMoney(budget.setAside)} set aside`}
+          hint={
+            hasBudget
+              ? `${formatMoney(budget.spent)} spent · ${formatMoney(budget.setAside)} set aside`
+              : "No budget set up yet"
+          }
         />
       </div>
 
@@ -163,6 +176,8 @@ export function OverviewPage() {
             </Link>
           }
         >
+          {hasBudget ? (
+          <>
           <div className="rounded-xl bg-muted/40 p-4">
             <div className="flex items-end justify-between gap-3">
               <div>
@@ -232,6 +247,21 @@ export function OverviewPage() {
               ? `Unspent ${formatMoney(budget.unused)} rolls into next month.`
               : `Unspent ${formatMoney(budget.unused)} moves to savings.`}
           </div>
+          </>
+          ) : (
+            <div className="rounded-xl bg-muted/40 p-4">
+              <p className="text-sm font-medium">No budget yet</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Add your income and a few limits to see what is left each month.
+              </p>
+              <Link
+                to="/budget"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                Set up budget <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          )}
         </Panel>
       </div>
 
@@ -308,6 +338,20 @@ export function OverviewPage() {
                 </button>
               )
             })}
+            {workspace.goals.length === 0 ? (
+              <div className="px-3 py-8 text-center">
+                <p className="text-sm font-medium">No goals yet</p>
+                <p className="mt-1 text-[13px] text-muted-foreground">
+                  Create a goal to start saving toward something.
+                </p>
+                <Link
+                  to="/vault"
+                  className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  New goal <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+            ) : null}
           </div>
         </Panel>
 

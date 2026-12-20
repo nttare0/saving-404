@@ -73,7 +73,7 @@ export function Topbar() {
             className="ml-1 hidden size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary ring-1 ring-primary/15 transition-colors hover:bg-primary/15 md:flex"
             aria-label="Open your profile settings"
           >
-            {initials(workspace.profile.name)}
+            {initials(workspace.profile.name) || "?"}
           </Link>
         </div>
       </div>

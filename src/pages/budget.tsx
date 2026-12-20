@@ -71,6 +71,8 @@ export function BudgetPage() {
   )
   const applicable = Math.min(totals.unused, goalRoom, Math.max(0, totals.remaining))
   const alreadyApplied = workspace.lastSweep === new Date().toISOString().slice(0, 7)
+  const noPlan = budget.monthlyIncome <= 0
+  const hasSavingsTarget = budget.savingsTarget > 0
   const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate()
   const daysLeft = Math.max(1, daysInMonth - new Date().getDate() + 1)
   const safeDaily = Math.max(0, totals.remaining / daysLeft)
@@ -251,14 +253,20 @@ export function BudgetPage() {
           <span
             className={cn(
               "num font-medium",
-              Math.abs(unallocated) < 1000 ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300",
+              noPlan
+                ? "text-muted-foreground"
+                : Math.abs(unallocated) < 1000
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-amber-700 dark:text-amber-300",
             )}
           >
-            {Math.abs(unallocated) < 1000
-              ? "Balanced"
-              : unallocated > 0
-                ? `${formatMoney(unallocated)} unallocated`
-                : `${formatMoney(Math.abs(unallocated))} over income`}
+            {noPlan
+              ? "Set your income to start"
+              : Math.abs(unallocated) < 1000
+                ? "Balanced"
+                : unallocated > 0
+                  ? `${formatMoney(unallocated)} unallocated`
+                  : `${formatMoney(Math.abs(unallocated))} over income`}
           </span>
           <span className="sm:ml-auto">Limits reset on the 1st</span>
         </div>
@@ -399,7 +407,9 @@ export function BudgetPage() {
                 <div>
                   <div className="flex items-baseline gap-2">
                     <h2 className="text-[15px] font-semibold tracking-[-0.015em]">Savings</h2>
-                    <span className="num text-xs text-muted-foreground">{formatPercent(savingsPct)} of target</span>
+                    <span className="num text-xs text-muted-foreground">
+                      {hasSavingsTarget ? `${formatPercent(savingsPct)} of target` : "No target yet"}
+                    </span>
                   </div>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     Deposits to your goals, counted separately from spending.
@@ -412,9 +422,11 @@ export function BudgetPage() {
                   <span className="font-normal text-muted-foreground">of {formatMoney(budget.savingsTarget)}</span>
                 </p>
                 <p className="num mt-0.5 text-xs text-muted-foreground">
-                  {totals.setAside >= budget.savingsTarget
-                    ? "Target met this month"
-                    : `${formatMoney(budget.savingsTarget - totals.setAside)} to go this month`}
+                  {!hasSavingsTarget
+                    ? "Set a monthly target"
+                    : totals.setAside >= budget.savingsTarget
+                      ? "Target met this month"
+                      : `${formatMoney(budget.savingsTarget - totals.setAside)} to go this month`}
                 </p>
               </div>
             </div>
@@ -585,8 +597,7 @@ export function BudgetPage() {
               </p>
             ) : (
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                Leftovers stay in this month&apos;s limits. Next month is not simulated in this
-                demo.
+                Leftovers stay in this month&apos;s limits. Next month is not simulated yet.
               </p>
             )}
           </Panel>

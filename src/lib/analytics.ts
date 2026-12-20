@@ -312,7 +312,7 @@ export function vaultSummary(workspace: Workspace) {
     target,
     remaining,
     completed,
-    progress: target > 0 ? (saved / target) * 100 : 100,
+    progress: target > 0 ? (saved / target) * 100 : 0,
   }
 }
 

@@ -1,10 +1,14 @@
 # Saving 404 — improvement backlog
 
-Current live build: `88cd260` (sidebar refined). Ordered by user impact, not by how easy it
-is to build. **P0** = correctness or trust, **P1** = core flow, **P2** = polish.
-Effort is rough: **S** under half a day, **M** about a day, **L** more than a day.
+Current build: `0.5.0` (empty-first workspace). Ordered by user impact, not by how easy it
+is to build. Effort is rough: **S** under half a day, **M** about a day, **L** more than a
+day. **P0** = correctness or trust, **P1** = core flow, **P2** = polish.
 
-## Status in 0.4.0
+0.5.0 removed all seeded demo records: there are no sample goals, deposits, expenses,
+members, circles, loans, or budget figures. The workspace starts empty and a new storage
+key prevents old demo data from loading.
+
+## Status in 0.4.0 / 0.5.0
 
 | # | Item | Status |
 | --- | --- | --- |
@@ -23,9 +27,9 @@ Effort is rough: **S** under half a day, **M** about a day, **L** more than a da
 | 13 | Import next to export | **Done** — validated JSON import with a clear error path. |
 | 14 | Accessibility and small-screen pass | **Partial** — code-level review only; this sandbox has no browser, so chart keyboard behaviour, dark contrast, and 320px still need a device check. |
 
-Verified with `npx tsc -b`, `npx vite build`, and a dev-server smoke run. The analytics
-check confirms Home and Budget now agree: `monthToDateSavings` = 340,000 and
-`budgetTotals.setAside` = 340,000, while `spent` excludes savings (1,090,300).
+Verified with `npx tsc -b`, `npx vite build`, and server-render smoke tests. On the empty
+0.5.0 workspace, Home, Savings, Budget, and Settings render with zeroed figures and empty
+prompts; no sample names, goals, expenses, or deposits remain.
 
 ## Do first
 

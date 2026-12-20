@@ -21,11 +21,11 @@ import {
   type VaultEntry,
   type Workspace,
   loanTotalDue,
-  seedWorkspace,
+  emptyWorkspace,
 } from "@/lib/data"
 
-const STORAGE_KEY = "saving-404:workspace:v2"
-const LEGACY_STORAGE_KEY = "saving-404:workspace:v1"
+const STORAGE_KEY = "saving-404:workspace:v3"
+const OLD_STORAGE_KEYS = ["saving-404:workspace:v2", "saving-404:workspace:v1"]
 
 type NewContribution = {
   circleId: string
@@ -144,22 +144,25 @@ function normalizeWorkspace(parsed: Workspace): Workspace {
       savingsTarget: savingsTarget || Math.round((parsed.budget.monthlyIncome * 0.2) / 1000) * 1000,
       categories,
     },
-    vault: parsed.vault ?? seedWorkspace.vault,
-    vaultLog: parsed.vaultLog ?? seedWorkspace.vaultLog,
+    vault: parsed.vault ?? emptyWorkspace.vault,
+    vaultLog: parsed.vaultLog ?? emptyWorkspace.vaultLog,
     expenses: parsed.expenses ?? [],
   }
 }
 
 function loadWorkspace(): Workspace {
-  if (typeof window === "undefined") return seedWorkspace
+  if (typeof window === "undefined") return emptyWorkspace
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY)
-    if (!stored) return seedWorkspace
+    // Earlier builds shipped seeded demo data under these keys. Drop it rather
+    // than migrating it into the empty-first workspace.
+    for (const key of OLD_STORAGE_KEYS) window.localStorage.removeItem(key)
+    const stored = window.localStorage.getItem(STORAGE_KEY)
+    if (!stored) return emptyWorkspace
     const parsed = JSON.parse(stored) as Workspace
-    if (!parsed?.circles || !parsed?.budget?.categories) return seedWorkspace
+    if (!parsed?.circles || !parsed?.budget?.categories) return emptyWorkspace
     return normalizeWorkspace(parsed)
   } catch {
-    return seedWorkspace
+    return emptyWorkspace
   }
 }
 
@@ -573,10 +576,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const updateProfile = useCallback((patch: Partial<Workspace["profile"]>) => {
-    setWorkspace((current) => ({
-      ...current,
-      profile: { ...current.profile, ...patch },
-    }))
+    setWorkspace((current) => {
+      const name = patch.name ?? current.profile.name
+      const firstName = name.trim().split(/\s+/)[0] ?? ""
+      return {
+        ...current,
+        profile: { ...current.profile, ...patch, firstName },
+      }
+    })
   }, [])
 
   const updateVault = useCallback((patch: Partial<Workspace["vault"]>) => {
@@ -594,7 +601,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const resetWorkspace = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY)
-    setWorkspace(seedWorkspace)
+    for (const key of OLD_STORAGE_KEYS) window.localStorage.removeItem(key)
+    setWorkspace(emptyWorkspace)
   }, [])
 
   const value = useMemo(

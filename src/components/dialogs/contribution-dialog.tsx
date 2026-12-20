@@ -223,7 +223,7 @@ export function ContributionDialog({
 
             <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 size-3.5 shrink-0" />
-              Contributions are applied to the current cycle. Your demo data is stored only in this browser.
+              Contributions are applied to the current cycle. Your data is stored only in this browser.
             </p>
           </div>
 
