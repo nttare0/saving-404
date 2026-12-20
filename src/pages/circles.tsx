@@ -30,6 +30,12 @@ export function CirclesPage() {
         eyebrow="Group saving"
         title="Circles"
         description="Shared pots with clear contribution rules, member balances, loans and rotating payouts."
+        actions={
+          <Button className="h-9 gap-1.5 rounded-lg" onClick={() => setOpen(true)}>
+            <Plus className="size-4" />
+            New circle
+          </Button>
+        }
       />
 
       <div className="grid gap-3 sm:grid-cols-3">

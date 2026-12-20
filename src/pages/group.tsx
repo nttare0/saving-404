@@ -37,6 +37,12 @@ export function GroupPage() {
         eyebrow="Group saving"
         title="Group saving"
         description="Circles, contributions, payouts and group loans. Kept separate from your personal goals and budget."
+        actions={
+          <Button className="h-9 gap-1.5 rounded-lg" onClick={() => setCircleOpen(true)}>
+            <Plus className="size-4" />
+            New circle
+          </Button>
+        }
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -68,7 +74,7 @@ export function GroupPage() {
       <div className="grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
         <Panel
           title="Your circles"
-          description="Each circle keeps its own contribution ledger and payout order."
+          description="Each circle keeps its own ledger and payout order. Create as many as you need."
           action={
             circles.length > 0 ? (
               <Button asChild variant="ghost" className="h-8 gap-1 px-2 text-xs">
