@@ -1,9 +1,9 @@
 # Saving 404
 
 A local-first app for personal savings goals, a monthly budget, and group circles. Amounts
-are in Rwandan francs (RWF). Everything is stored in `localStorage`; nothing is sent to a
-server. The app starts empty — every goal, deposit, expense, member, circle, loan, and
-budget figure is entered by you.
+are in Rwandan francs (RWF). Workspaces are cached on the device and synced to Supabase for
+signed-in accounts, so the same data opens on every device. The app starts empty — every
+goal, deposit, expense, member, circle, loan, and budget figure is entered by you.
 
 ## Features
 
@@ -38,11 +38,14 @@ budget figure is entered by you.
 - Empty-first: no sample circles, members, or loans. Group money never appears in your
   personal savings total or budget.
 
-### Settings
+### Account and settings
+- Email and password sign-in, account creation, and password reset.
+- Each account reads and writes only its own workspace, enforced by row-level security.
 - Profile name, phone, and email.
 - Light, dark, or system theme.
 - Reminder preferences, surfaced as alerts in the bell menu.
-- Export the workspace as JSON, import a backup, or clear local data.
+- Cloud sync status, retry after a failed save, and sign out.
+- Export the workspace as JSON, import a backup, or clear the workspace.
 
 ## Personal and group stay separate
 
@@ -75,6 +78,7 @@ omitted from navigation, search, notices, and summary cards.
 | shadcn/ui + Radix | Accessible primitives |
 | Bklit + D3 | Area, bar, and ring charts |
 | React Router 7 | Client-side routing |
+| Supabase | Auth and workspace sync |
 | Sonner | Toasts |
 | Lucide | Icons |
 
@@ -93,14 +97,15 @@ npm run preview
 ```text
 src/
   components/
+    auth/        Auth provider, gate, and loading screen
     charts/      Vendored Bklit charts and app wrappers
     common/      Panels, stat cards, progress, avatars, money input
     dialogs/     Goal, category, expense, circle, contribution, loan, repayment
-    layout/      Sidebar, top bar, mobile nav, search, notifications, theme
+    layout/      Sidebar, top bar, mobile nav, search, notifications, sync banner
     ui/          Vendored shadcn/ui primitives
-  lib/           Empty workspace types, formatting, analytics, feature flag, prefs
-  pages/         Home, savings, budget, group, circles, loans, settings, 404
-  store/         Persisted workspace reducer and actions
+  lib/           Empty workspace types, formatting, analytics, feature flag, prefs, Supabase
+  pages/         Home, savings, budget, group, circles, loans, settings, auth, reset, 404
+  store/         Workspace state, local cache, and cloud sync
 ```
 
 ## Starting data
@@ -110,7 +115,31 @@ members, circles, or loans. Add your income and limits on **Budget**, create a g
 **Savings**, and start a circle on **Group saving** when you are ready to save with others.
 Clearing data from **Settings → Data → Clear all data** returns to that empty state.
 
+## Accounts and cloud sync
+
+Copy `.env.example` to `.env.local` and fill in the public values from
+**Supabase → Project Settings → API**:
+
+```bash
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+```
+
+Only the publishable/anon key belongs in the frontend. Row-level security limits every
+workspace row to the signed-in user. The `workspaces` table stores one JSON document per
+account, with `user_id` as the primary key. The schema is in `supabase/schema.sql`.
+
+Without these variables the app keeps working in local-only mode, with no sign-in screen
+and data in `localStorage`. With them, a first sign-in uploads the existing local workspace
+once, then the cloud copy becomes the source of truth. A per-user cache keeps the last
+workspace available if the network is down; failed saves show a banner with a retry action.
+
+Configure the Supabase Auth **Site URL** and **Redirect URLs** for the deployed domain and
+`http://localhost:5173`, including `/reset-password`. Email confirmation is on by default,
+so new accounts must open the confirmation link before signing in.
+
 ## Deploy
 
 The build is static. `vercel.json` builds to `dist` and rewrites client-side routes to
-`index.html`.
+`index.html`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project for
+Production, Preview, and Development before deploying.

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
@@ -23,9 +24,20 @@ import {
   loanTotalDue,
   emptyWorkspace,
 } from "@/lib/data"
+import { AuthLoading } from "@/components/auth/auth-loading"
+import { useAuth } from "@/components/auth/auth-provider"
+import { supabase } from "@/lib/supabase"
 
 const STORAGE_KEY = "saving-404:workspace:v3"
+const USER_CACHE_PREFIX = "saving-404:workspace:v4:"
 const OLD_STORAGE_KEYS = ["saving-404:workspace:v2", "saving-404:workspace:v1"]
+
+export type CloudStatus = "local" | "loading" | "saving" | "synced" | "error"
+export type CloudSyncState = {
+  status: CloudStatus
+  lastSavedAt: string | null
+  error: string | null
+}
 
 type NewContribution = {
   circleId: string
@@ -79,6 +91,8 @@ type ExpensePatch = Partial<ExpenseInput>
 
 type WorkspaceContextValue = {
   workspace: Workspace
+  cloud: CloudSyncState
+  retryCloudSync: () => void
   addContribution: (input: NewContribution) => void
   addLoan: (input: NewLoan) => void
   recordRepayment: (loanId: string, amount: number) => void
@@ -118,6 +132,9 @@ function looksLikeWorkspace(value: unknown): value is Workspace {
   if (!isRecord(value.budget) || !Array.isArray(value.budget.categories)) return false
   if (!Array.isArray(value.goals) || !Array.isArray(value.vaultLog)) return false
   if (!isRecord(value.vault) || typeof value.vault.monthlyAmount !== "number") return false
+  if (!Array.isArray(value.circles) || !Array.isArray(value.members)) return false
+  if (!Array.isArray(value.contributions) || !Array.isArray(value.loans)) return false
+  if (!Array.isArray(value.payouts)) return false
   return true
 }
 
@@ -150,19 +167,78 @@ function normalizeWorkspace(parsed: Workspace): Workspace {
   }
 }
 
-function loadWorkspace(): Workspace {
-  if (typeof window === "undefined") return emptyWorkspace
+function readWorkspaceValue(raw: string | null): Workspace | null {
+  if (!raw) return null
   try {
-    // Earlier builds shipped seeded demo data under these keys. Drop it rather
-    // than migrating it into the empty-first workspace.
-    for (const key of OLD_STORAGE_KEYS) window.localStorage.removeItem(key)
-    const stored = window.localStorage.getItem(STORAGE_KEY)
-    if (!stored) return emptyWorkspace
-    const parsed = JSON.parse(stored) as Workspace
-    if (!parsed?.circles || !parsed?.budget?.categories) return emptyWorkspace
-    return normalizeWorkspace(parsed)
+    const parsed: unknown = JSON.parse(raw)
+    return looksLikeWorkspace(parsed) ? normalizeWorkspace(parsed) : null
   } catch {
-    return emptyWorkspace
+    return null
+  }
+}
+
+function purgeOldKeys() {
+  if (typeof window === "undefined") return
+  // Earlier builds shipped seeded demo data under these keys. Drop it rather
+  // than migrating it into the empty-first workspace.
+  for (const key of OLD_STORAGE_KEYS) window.localStorage.removeItem(key)
+}
+
+function loadLegacyWorkspace(): Workspace | null {
+  if (typeof window === "undefined") return null
+  purgeOldKeys()
+  return readWorkspaceValue(window.localStorage.getItem(STORAGE_KEY))
+}
+
+function readUserCache(userId: string): { workspace: Workspace; pending: boolean } | null {
+  if (typeof window === "undefined") return null
+  try {
+    const raw = window.localStorage.getItem(`${USER_CACHE_PREFIX}${userId}`)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (isRecord(parsed) && looksLikeWorkspace(parsed.workspace)) {
+      return {
+        workspace: normalizeWorkspace(parsed.workspace),
+        pending: Boolean(parsed.pending),
+      }
+    }
+    // Tolerate an early cache format that stored the workspace directly.
+    if (looksLikeWorkspace(parsed)) {
+      return { workspace: normalizeWorkspace(parsed), pending: true }
+    }
+  } catch {
+    // Ignore a corrupt cache; the cloud copy is authoritative.
+  }
+  return null
+}
+
+function writeUserCache(userId: string, workspace: Workspace, pending: boolean) {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.setItem(
+      `${USER_CACHE_PREFIX}${userId}`,
+      JSON.stringify({ workspace, pending }),
+    )
+  } catch {
+    // Storage can be unavailable in private contexts; the in-memory session still works.
+  }
+}
+
+function writeLocalWorkspace(workspace: Workspace) {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace))
+  } catch {
+    // Storage can be unavailable in private contexts; the in-memory session still works.
+  }
+}
+
+function completeLegacyMigration() {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage failures.
   }
 }
 
@@ -199,16 +275,186 @@ function makeId(prefix: string) {
 
 const tones: Member["tone"][] = ["violet", "blue", "teal", "amber", "rose", "slate", "indigo", "emerald"]
 
+function cloudErrorMessage(message: string) {
+  const lower = message.toLowerCase()
+  if (lower.includes("failed to fetch") || lower.includes("network")) {
+    return "Couldn't reach Supabase. Your changes are still saved on this device."
+  }
+  if (lower.includes("permission") || lower.includes("row-level security")) {
+    return "Supabase rejected this account's workspace access."
+  }
+  return message
+}
+
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const [workspace, setWorkspace] = useState<Workspace>(loadWorkspace)
+  const { user } = useAuth()
+  const userId = user?.id ?? null
+  const [workspace, setWorkspace] = useState<Workspace>(() => {
+    const cached = userId ? readUserCache(userId) : null
+    return cached?.workspace ?? (userId ? emptyWorkspace : loadLegacyWorkspace() ?? emptyWorkspace)
+  })
+  const [cloud, setCloud] = useState<CloudSyncState>(() => ({
+    status: userId ? "loading" : "local",
+    lastSavedAt: null,
+    error: null,
+  }))
+  const [cloudReady, setCloudReady] = useState(false)
+  const [hydrateNonce, setHydrateNonce] = useState(0)
+  const hydratedRef = useRef(false)
+  const lastSyncedRef = useRef("")
+  const workspaceRef = useRef(workspace)
+  const saveSeq = useRef(0)
+  workspaceRef.current = workspace
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace))
-    } catch {
-      // Storage can be unavailable in private contexts; the in-memory session still works.
+    let cancelled = false
+    hydratedRef.current = false
+    saveSeq.current += 1
+
+    if (!userId || !supabase) {
+      setCloud({ status: "local", lastSavedAt: null, error: null })
+      setCloudReady(false)
+      hydratedRef.current = true
+      return
     }
-  }, [workspace])
+
+    setCloud((current) => ({ ...current, status: "loading", error: null }))
+    const cached = readUserCache(userId)
+    const client = supabase
+
+    void (async () => {
+      const { data, error } = await client
+        .from("workspaces")
+        .select("data, updated_at")
+        .eq("user_id", userId)
+        .maybeSingle()
+
+      if (cancelled) return
+
+      if (error) {
+        const fallback = cached?.workspace ?? loadLegacyWorkspace()
+        if (fallback) setWorkspace(fallback)
+        setCloud({ status: "error", lastSavedAt: null, error: cloudErrorMessage(error.message) })
+        setCloudReady(false)
+        hydratedRef.current = true
+        return
+      }
+
+      const record = data as { data: unknown; updated_at: string } | null
+      const remote = record && looksLikeWorkspace(record.data) ? normalizeWorkspace(record.data) : null
+
+      if (record && !remote) {
+        const fallback = cached?.workspace ?? loadLegacyWorkspace()
+        if (fallback) setWorkspace(fallback)
+        setCloud({
+          status: "error",
+          lastSavedAt: null,
+          error: "The cloud workspace could not be read. Your local copy is still here.",
+        })
+        setCloudReady(false)
+        hydratedRef.current = true
+        return
+      }
+
+      if (remote && !cached?.pending) {
+        lastSyncedRef.current = JSON.stringify(remote)
+        writeUserCache(userId, remote, false)
+        setWorkspace(remote)
+        completeLegacyMigration()
+        setCloud({ status: "synced", lastSavedAt: record?.updated_at ?? null, error: null })
+        setCloudReady(true)
+        hydratedRef.current = true
+        return
+      }
+
+      const seed = cached?.workspace ?? remote ?? loadLegacyWorkspace() ?? emptyWorkspace
+      setWorkspace(seed)
+      const { error: saveError } = await client
+        .from("workspaces")
+        .upsert({ user_id: userId, data: seed }, { onConflict: "user_id" })
+
+      if (cancelled) return
+
+      if (saveError) {
+        writeUserCache(userId, seed, true)
+        setCloud({ status: "error", lastSavedAt: null, error: cloudErrorMessage(saveError.message) })
+        setCloudReady(false)
+        hydratedRef.current = true
+        return
+      }
+
+      lastSyncedRef.current = JSON.stringify(seed)
+      writeUserCache(userId, seed, false)
+      completeLegacyMigration()
+      setCloud({ status: "synced", lastSavedAt: new Date().toISOString(), error: null })
+      setCloudReady(true)
+      hydratedRef.current = true
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId, hydrateNonce])
+
+  useEffect(() => {
+    if (!userId) {
+      writeLocalWorkspace(workspace)
+      return
+    }
+    if (!hydratedRef.current) return
+
+    const serialized = JSON.stringify(workspace)
+
+    if (cloudReady && serialized === lastSyncedRef.current) {
+      writeUserCache(userId, workspace, false)
+      setCloud((current) =>
+        current.status === "saving" ? { ...current, status: "synced", error: null } : current,
+      )
+      return
+    }
+
+    writeUserCache(userId, workspace, true)
+    if (!cloudReady || !supabase) return
+    const client = supabase
+
+    setCloud((current) => ({ ...current, status: "saving", error: null }))
+    const seq = ++saveSeq.current
+    const timer = window.setTimeout(async () => {
+      const { error } = await client
+        .from("workspaces")
+        .upsert({ user_id: userId, data: workspace }, { onConflict: "user_id" })
+
+      if (seq !== saveSeq.current) return
+
+      if (error) {
+        setCloud((current) => ({
+          ...current,
+          status: "error",
+          error: cloudErrorMessage(error.message),
+        }))
+        return
+      }
+
+      lastSyncedRef.current = serialized
+      const latest = workspaceRef.current
+      const latestSerialized = JSON.stringify(latest)
+      writeUserCache(userId, latest, latestSerialized !== serialized)
+      setCloud((current) => ({
+        ...current,
+        status: latestSerialized === serialized ? "synced" : "saving",
+        lastSavedAt: new Date().toISOString(),
+        error: null,
+      }))
+    }, 650)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [workspace, cloudReady, userId])
+
+  const retryCloudSync = useCallback(() => {
+    setHydrateNonce((current) => current + 1)
+  }, [])
 
   const addContribution = useCallback((input: NewContribution) => {
     setWorkspace((current) => {
@@ -609,6 +855,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       workspace,
+      cloud,
+      retryCloudSync,
       addContribution,
       addLoan,
       recordRepayment,
@@ -635,6 +883,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }),
     [
       workspace,
+      cloud,
+      retryCloudSync,
       addContribution,
       addLoan,
       recordRepayment,
@@ -660,6 +910,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       resetWorkspace,
     ],
   )
+
+  if (userId && cloud.status === "loading") {
+    return <AuthLoading label="Opening your workspace…" />
+  }
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
 }

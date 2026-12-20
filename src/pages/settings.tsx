@@ -1,15 +1,30 @@
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Check, Download, Monitor, Moon, RotateCcw, ShieldCheck, Sun, Upload } from "lucide-react"
+import {
+  Check,
+  Cloud,
+  CloudOff,
+  Download,
+  Loader2,
+  LogOut,
+  Monitor,
+  Moon,
+  RotateCcw,
+  ShieldCheck,
+  Sun,
+  Upload,
+} from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { Panel } from "@/components/common/panel"
 import { MemberAvatar } from "@/components/common/member-avatar"
+import { StatusBadge } from "@/components/common/status-badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "@/components/theme-provider"
 import { useWorkspace } from "@/store/workspace"
+import { useAuth } from "@/components/auth/auth-provider"
 import { GROUP_SAVING_ENABLED } from "@/lib/features"
 import {
   loadNotificationPrefs,
@@ -48,7 +63,8 @@ const themeOptions = [
 ]
 
 export function SettingsPage() {
-  const { workspace, updateProfile, resetWorkspace, importWorkspace } = useWorkspace()
+  const { workspace, cloud, retryCloudSync, updateProfile, resetWorkspace, importWorkspace } = useWorkspace()
+  const { configured, user, signOut } = useAuth()
   const { theme, resolvedTheme, setTheme } = useTheme()
   const [name, setName] = useState(workspace.profile.name)
   const [email, setEmail] = useState(workspace.profile.email)
@@ -56,6 +72,7 @@ export function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [notifications, setNotifications] = useState<NotificationPrefs>(loadNotificationPrefs)
   const [importing, setImporting] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -114,8 +131,26 @@ export function SettingsPage() {
     }
     resetWorkspace()
     setConfirmReset(false)
-    toast.success("All data cleared", { description: "This browser now starts empty." })
+    toast.success("All data cleared", { description: "Your workspace now starts empty." })
   }
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    try {
+      const result = await signOut()
+      if (result.error) toast.error("Could not sign out", { description: result.error })
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
+  const syncMeta = {
+    loading: { label: "Loading", tone: "neutral" as const },
+    saving: { label: "Saving…", tone: "accent" as const },
+    synced: { label: "Synced", tone: "positive" as const },
+    error: { label: "Needs attention", tone: "danger" as const },
+    local: { label: "This device", tone: "neutral" as const },
+  }[cloud.status]
 
   function toggleNotification(id: (typeof notificationOptions)[number]["id"], checked: boolean) {
     const next = { ...notifications, [id]: checked }
@@ -126,7 +161,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Settings" description="Profile, appearance, notifications, and local data." />
+      <PageHeader title="Settings" description="Profile, appearance, notifications, and synced data." />
 
       <div className="grid gap-4 lg:grid-cols-[1.05fr_1fr]">
         <div className="space-y-4">
@@ -136,7 +171,7 @@ export function SettingsPage() {
             action={
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <ShieldCheck className="size-3.5" />
-                Stored locally
+                {user ? "Private to your account" : "Stored locally"}
               </span>
             }
           >
@@ -173,11 +208,12 @@ export function SettingsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="profile-email">Email</Label>
+                <Label htmlFor="profile-email">Contact email</Label>
                 <Input
                   id="profile-email"
                   type="email"
                   value={email}
+                  placeholder={user?.email ?? "you@example.com"}
                   onChange={(event) => setEmail(event.target.value)}
                   className="h-10"
                 />
@@ -258,7 +294,69 @@ export function SettingsPage() {
             </p>
           </Panel>
 
-          <Panel title="Data" description="Export, restore a backup, or clear local data.">
+          {configured ? (
+            <Panel title="Account" description="Your workspace follows this account across devices.">
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Cloud className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{user?.email ?? "No account"}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Email and password</p>
+                  </div>
+                  <StatusBadge tone={syncMeta.tone}>{syncMeta.label}</StatusBadge>
+                </div>
+
+                {cloud.status === "error" ? (
+                  <div className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+                    <div className="flex items-start gap-2">
+                      <CloudOff className="mt-0.5 size-4 shrink-0" />
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <p className="leading-relaxed">{cloud.error ?? "Cloud sync failed."}</p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-8 gap-1.5 border-destructive/30 bg-transparent text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          onClick={retryCloudSync}
+                        >
+                          <RotateCcw className="size-3.5" />
+                          Retry sync
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {cloud.status === "local"
+                      ? "Changes are saved on this device only."
+                      : cloud.status === "saving"
+                        ? "Saving your latest changes to Supabase…"
+                        : cloud.lastSavedAt
+                          ? `Last cloud save ${new Date(cloud.lastSavedAt).toLocaleString("en-GB", {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}.`
+                          : "Your workspace is saved in Supabase and cached on this device."}
+                  </p>
+                )}
+
+                <Button
+                  variant="outline"
+                  className="h-9 gap-1.5"
+                  onClick={handleSignOut}
+                  disabled={signingOut || !user}
+                >
+                  {signingOut ? <Loader2 className="size-4 animate-spin" /> : <LogOut className="size-4" />}
+                  Sign out
+                </Button>
+              </div>
+            </Panel>
+          ) : null}
+
+          <Panel title="Data" description="Export, restore a backup, or clear your workspace.">
             <div className="space-y-3">
               <div className="rounded-lg bg-muted/40 px-3.5 py-3">
                 <p className="text-xs font-medium">Saved records</p>
@@ -314,12 +412,14 @@ export function SettingsPage() {
 
               <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
-                Data is stored in this browser. Clearing site data resets it.
+                {configured && user
+                  ? "Your workspace is stored in Supabase and cached in this browser. Clearing site data keeps the cloud copy."
+                  : "Data is stored in this browser. Clearing site data resets it."}
               </p>
             </div>
           </Panel>
 
-          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.6 · Kigali, Rwanda</p>
+          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.7 · Kigali, Rwanda</p>
         </div>
       </div>
     </div>
