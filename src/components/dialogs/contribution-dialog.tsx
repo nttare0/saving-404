@@ -123,7 +123,7 @@ export function ContributionDialog({
                   </SelectTrigger>
                   <SelectContent>
                     {workspace.circles.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
+                      <SelectItem key={item.id} value={item.id} textValue={item.name}>
                         {item.name}
                       </SelectItem>
                     ))}
@@ -140,7 +140,7 @@ export function ContributionDialog({
                     {(circle?.memberIds ?? []).map((id) => {
                       const item = workspace.members.find((candidate) => candidate.id === id)
                       return (
-                        <SelectItem key={id} value={id}>
+                        <SelectItem key={id} value={id} textValue={item?.name ?? id}>
                           {item?.name ?? id}
                         </SelectItem>
                       )
@@ -160,7 +160,7 @@ export function ContributionDialog({
                   placeholder="0"
                 />
                 {circle ? (
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Expected per cycle: {formatMoney(circle.contribution)}
                   </p>
                 ) : null}
@@ -173,7 +173,7 @@ export function ContributionDialog({
                   </SelectTrigger>
                   <SelectContent>
                     {methodOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
+                      <SelectItem key={option.value} value={option.value} textValue={option.label}>
                         {option.label}
                       </SelectItem>
                     ))}
@@ -187,23 +187,23 @@ export function ContributionDialog({
                 <div className="flex items-center gap-2.5">
                   <MemberAvatar name={member.name} tone={member.tone} size="sm" />
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium">{member.name}</p>
-                    <p className="num text-[11px] text-muted-foreground">
+                    <p className="truncate text-sm font-medium">{member.name}</p>
+                    <p className="num text-xs text-muted-foreground">
                       {formatMoney(paid)} of {formatMoney(expected)} saved
                     </p>
                   </div>
                   {arrears > 0 ? (
-                    <span className="ml-auto shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-medium text-amber-700 dark:text-amber-300">
+                    <span className="ml-auto shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
                       {formatMoney(arrears)} behind
                     </span>
                   ) : (
-                    <span className="ml-auto shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700 dark:text-emerald-300">
+                    <span className="ml-auto shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                       Up to date
                     </span>
                   )}
                 </div>
                 {entered > 0 ? (
-                  <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-[11.5px] text-muted-foreground">
+                  <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-xs text-muted-foreground">
                     <div className="flex justify-between gap-3">
                       <span>New member total</span>
                       <span className="num text-foreground">{formatMoney(newTotal)}</span>
@@ -221,7 +221,7 @@ export function ContributionDialog({
               </div>
             ) : null}
 
-            <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-muted-foreground">
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 size-3.5 shrink-0" />
               Contributions are applied to the current cycle. Your data is stored only in this browser.
             </p>

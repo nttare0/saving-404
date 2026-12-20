@@ -1,13 +1,14 @@
 # Saving 404
 
-A local-first app for personal savings goals and a monthly budget. Amounts are in Rwandan
-francs (RWF). Everything is stored in `localStorage`; nothing is sent to a server. The app
-starts empty — every goal, deposit, expense, and budget figure is entered by you.
+A local-first app for personal savings goals, a monthly budget, and group circles. Amounts
+are in Rwandan francs (RWF). Everything is stored in `localStorage`; nothing is sent to a
+server. The app starts empty — every goal, deposit, expense, member, circle, loan, and
+budget figure is entered by you.
 
 ## Features
 
 ### Home
-- Total saved, savings this month, and money left in the budget.
+- Personal total saved, savings this month, and money left in the budget.
 - Savings balance chart for the last 6 or 12 months.
 - Budget summary by needs, wants, and the monthly savings target.
 - Goal progress and recent activity, with a link to the full log.
@@ -29,26 +30,41 @@ starts empty — every goal, deposit, expense, and budget figure is entered by y
 - Income, allocated, unallocated, and a monthly savings target.
 - Savings deposits counted separately from spending.
 
+### Group saving
+- A separate group area for circles, contributions, payouts, and loans.
+- Create a circle, add members inline, and set the contribution and cadence.
+- Member ledgers with paid-to-date, arrears, and rotating payout order.
+- Group loans with simple interest, due dates, and recorded repayments.
+- Empty-first: no sample circles, members, or loans. Group money never appears in your
+  personal savings total or budget.
+
 ### Settings
 - Profile name, phone, and email.
 - Light, dark, or system theme.
 - Reminder preferences, surfaced as alerts in the bell menu.
 - Export the workspace as JSON, import a backup, or clear local data.
 
-## Group saving is disabled
+## Personal and group stay separate
 
-Circles, contributions, payouts, loans, interest, and arrears remain in the codebase, but
-they are not reachable from the interface.
+The sidebar and mobile nav split the app into two areas:
+
+- **Personal** — Home, Savings, and Budget. Goals, deposits, spending limits, and the
+  personal savings total.
+- **Group** — Group saving, Circles, and Loans. Circle pots, member ledgers, rotating
+  payouts, arrears, and group lending.
+
+Group loans can only be lent from a circle, so personal savings are never used to fund
+them. On group screens the primary action becomes **New circle**, the mobile button becomes
+**Circle**, and the sidebar summary shows group totals instead of the personal budget.
 
 `src/lib/features.ts` holds one switch:
 
 ```ts
-export const GROUP_SAVING_ENABLED = false
+export const GROUP_SAVING_ENABLED = true
 ```
 
-With the flag off, group routes redirect home and are omitted from navigation, search,
-notifications, and summary cards. Set it to `true` to restore the circles and loans
-screens. Their components and data are unchanged.
+Set it to `false` to hide the group area again. Group routes then redirect home and are
+omitted from navigation, search, notices, and summary cards.
 
 ## Stack
 
@@ -79,19 +95,20 @@ src/
   components/
     charts/      Vendored Bklit charts and app wrappers
     common/      Panels, stat cards, progress, avatars, money input
-    dialogs/     Goal, category, expense (plus disabled group dialogs)
+    dialogs/     Goal, category, expense, circle, contribution, loan, repayment
     layout/      Sidebar, top bar, mobile nav, search, notifications, theme
     ui/          Vendored shadcn/ui primitives
   lib/           Empty workspace types, formatting, analytics, feature flag, prefs
-  pages/         Home, savings, budget, settings, 404 (plus disabled group pages)
+  pages/         Home, savings, budget, group, circles, loans, settings, 404
   store/         Persisted workspace reducer and actions
 ```
 
 ## Starting data
 
-The workspace starts empty: no goals, categories, expenses, deposits, or budget figures.
-Add your income and limits on **Budget**, then create a goal on **Savings**. Clearing data
-from **Settings → Data → Clear all data** returns to that empty state.
+The workspace starts empty: no goals, categories, expenses, deposits, budget figures,
+members, circles, or loans. Add your income and limits on **Budget**, create a goal on
+**Savings**, and start a circle on **Group saving** when you are ready to save with others.
+Clearing data from **Settings → Data → Clear all data** returns to that empty state.
 
 ## Deploy
 

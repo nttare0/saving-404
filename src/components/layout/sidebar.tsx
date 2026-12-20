@@ -1,9 +1,10 @@
-import { NavLink } from "react-router-dom"
-import { ArrowUpRight, Settings2 } from "lucide-react"
+import { NavLink, useLocation } from "react-router-dom"
+import { ArrowUpRight, Settings2, Users } from "lucide-react"
 import { Logo } from "@/components/layout/logo"
-import { primaryNav } from "@/components/layout/nav-config"
+import { groupNav, personalNav } from "@/components/layout/nav-config"
+import { GROUP_SAVING_ENABLED } from "@/lib/features"
 import { useWorkspace } from "@/store/workspace"
-import { budgetTotals, monthToDateSavings } from "@/lib/analytics"
+import { budgetTotals, monthToDateSavings, workspaceTotals } from "@/lib/analytics"
 import { goalIcon } from "@/lib/goal-icons"
 import { formatDate, formatMoney, formatPercent } from "@/lib/format"
 import { ProgressBar } from "@/components/common/progress-bar"
@@ -22,6 +23,11 @@ function navClass({ isActive }: { isActive: boolean }) {
 
 export function Sidebar() {
   const { workspace } = useWorkspace()
+  const location = useLocation()
+  const isGroupRoute = ["/group", "/circles", "/loans"].some(
+    (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
+  )
+  const groupTotals = workspaceTotals(workspace)
   const budget = budgetTotals(
     workspace.budget.categories,
     workspace.budget.monthlyIncome,
@@ -43,7 +49,8 @@ export function Sidebar() {
 
       <nav aria-label="Primary" className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4 pt-1">
         <div className="space-y-1">
-          {primaryNav.map((item) => (
+          <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">Personal</p>
+          {personalNav.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
               {({ isActive }) => (
                 <>
@@ -61,7 +68,29 @@ export function Sidebar() {
           ))}
         </div>
 
-        {nextGoal ? (
+        {GROUP_SAVING_ENABLED ? (
+          <div className="mt-5 space-y-1">
+            <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">Group</p>
+            {groupNav.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
+                {({ isActive }) => (
+                  <>
+                    <item.icon
+                      className={cn(
+                        "size-[18px] shrink-0",
+                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+                      )}
+                      strokeWidth={1.8}
+                    />
+                    <span>{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        ) : null}
+
+        {!isGroupRoute && nextGoal ? (
           <div className="mt-5 border-t border-sidebar-border/70 px-2 pt-4">
             <p className="text-xs font-medium text-muted-foreground">Next goal</p>
             <NavLink
@@ -88,6 +117,29 @@ export function Sidebar() {
         ) : null}
 
         <div className="mt-auto pt-6">
+          {isGroupRoute ? (
+            <NavLink
+              to="/group"
+              aria-label={`Group saving: ${formatMoney(groupTotals.circleTotal)} saved across ${groupTotals.loadedCircles.length} circles`}
+              className="group block rounded-xl border border-sidebar-border bg-card/75 p-3.5 transition-colors hover:border-primary/20 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-muted-foreground">Group saving</p>
+                <ArrowUpRight className="size-3.5 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+              </div>
+              <p className="num mt-1.5 text-[17px] font-semibold tracking-[-0.02em]">
+                {formatMoney(groupTotals.circleTotal)}
+              </p>
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Users className="size-3.5" />
+                <span>
+                  {groupTotals.loadedCircles.length}{" "}
+                  {groupTotals.loadedCircles.length === 1 ? "circle" : "circles"} ·{" "}
+                  {groupTotals.membersLate} behind
+                </span>
+              </div>
+            </NavLink>
+          ) : (
           <NavLink
             to="/budget"
             aria-label={`${formatDate(new Date(), "month")} budget: ${
@@ -116,6 +168,7 @@ export function Sidebar() {
               <span className="num">{formatMoney(budget.setAside)} saved</span>
             </div>
           </NavLink>
+          )}
         </div>
       </nav>
 

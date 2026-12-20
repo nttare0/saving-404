@@ -1,14 +1,16 @@
 # Saving 404 — improvement backlog
 
-Current build: `0.5.0` (empty-first workspace). Ordered by user impact, not by how easy it
-is to build. Effort is rough: **S** under half a day, **M** about a day, **L** more than a
-day. **P0** = correctness or trust, **P1** = core flow, **P2** = polish.
+Current build: `0.6.0` (separate personal and group saving). Ordered by user impact, not by
+how easy it is to build. Effort is rough: **S** under half a day, **M** about a day, **L**
+more than a day. **P0** = correctness or trust, **P1** = core flow, **P2** = polish.
 
 0.5.0 removed all seeded demo records: there are no sample goals, deposits, expenses,
 members, circles, loans, or budget figures. The workspace starts empty and a new storage
-key prevents old demo data from loading.
+key prevents old demo data from loading. 0.6.0 brought group saving back as its own area:
+circles, contributions, payouts, and loans no longer share navigation or totals with
+personal savings and the budget.
 
-## Status in 0.4.0 / 0.5.0
+## Status in 0.4.0–0.6.0
 
 | # | Item | Status |
 | --- | --- | --- |
@@ -26,10 +28,13 @@ key prevents old demo data from loading.
 | 12 | Honest reminder copy | **Done** — descriptions match the bell menu; the digest alert now ships. |
 | 13 | Import next to export | **Done** — validated JSON import with a clear error path. |
 | 14 | Accessibility and small-screen pass | **Partial** — code-level review only; this sandbox has no browser, so chart keyboard behaviour, dark contrast, and 320px still need a device check. |
+| 15 | Separate personal and group saving | **Done** — Personal (Home, Savings, Budget) and Group (Group saving, Circles, Loans) are distinct nav areas with separate summaries, actions, and empty states. |
+| 16 | Empty-first group workspace | **Done** — no sample circles, members, loans, contributions, or payouts; the group area starts at zero. |
+| 17 | Real group setup | **Done** — members are added inline from the circle dialog; no hardcoded owner or member IDs. |
 
-Verified with `npx tsc -b`, `npx vite build`, and server-render smoke tests. On the empty
-0.5.0 workspace, Home, Savings, Budget, and Settings render with zeroed figures and empty
-prompts; no sample names, goals, expenses, or deposits remain.
+Verified with `npx tsc -b`, `npm run build`, and server-render smoke tests on both an empty
+workspace and a workspace with a test circle. Home, Savings, Budget, Settings, Group saving,
+Circles, Loans, and Circle detail render without sample names or seeded records.
 
 ## Do first
 
@@ -143,6 +148,8 @@ These are working and should not be refactored back into noise:
 - The 12/13/14/15/18+ type scale; only mobile tab labels are 11px.
 - Three stats per page, not four.
 - Short panel titles and factual copy.
-- Sidebar structure: Home, Savings, Budget; budget summary pinned; Settings with the profile.
+- Sidebar structure: a Personal section (Home, Savings, Budget) and a Group section (Group
+  saving, Circles, Loans); the bottom summary switches between budget and group totals;
+  Settings stays with the profile.
 - Bottom sheets with 44px+ actions and no autofocus.
 - RWF / francs and “savings”, “limit”, and “deposit” language.

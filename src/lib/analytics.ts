@@ -78,7 +78,9 @@ export function workspaceTotals(workspace: Workspace) {
   const circleTotal = loadedCircles.reduce((total, circle) => total + circle.totalContributed, 0)
   const personal = workspace.goals.reduce((total, goal) => total + goal.saved, 0)
   const arrears = loadedCircles.reduce((total, circle) => total + circle.arrears, 0)
-  const loans = workspace.loans.filter((loan) => loanStatus(loan) !== "settled")
+  const loans = workspace.loans.filter(
+    (loan) => Boolean(loan.circleId) && loanStatus(loan) !== "settled",
+  )
   const lending = loans.reduce((total, loan) => total + Math.max(0, loanTotalDue(loan) - loan.repaid), 0)
   const expectedInterest = loans.reduce((total, loan) => total + loanInterest(loan), 0)
   const overdue = loans

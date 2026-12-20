@@ -1,5 +1,5 @@
 /**
- * Group saving (circles, contributions, loans and arrears) is kept in the
- * codebase but hidden while the product focuses on individual saving.
+ * Group saving (circles, contributions, loans and arrears) is a separate area
+ * from personal saving. Flip this off to hide the group workspace entirely.
  */
-export const GROUP_SAVING_ENABLED = false
+export const GROUP_SAVING_ENABLED = true

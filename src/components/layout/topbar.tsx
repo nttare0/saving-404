@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { NotificationsMenu } from "@/components/layout/notifications-menu"
 import { SearchDialog } from "@/components/layout/search-dialog"
 import { GoalDialog } from "@/components/dialogs/goal-dialog"
+import { CircleDialog } from "@/components/dialogs/circle-dialog"
 import { Button } from "@/components/ui/button"
 import { useWorkspace } from "@/store/workspace"
 import { useTheme } from "@/components/theme-provider"
@@ -18,6 +19,10 @@ export function Topbar() {
   const location = useLocation()
   const [searchOpen, setSearchOpen] = useState(false)
   const [addMoneyOpen, setAddMoneyOpen] = useState(false)
+  const [circleOpen, setCircleOpen] = useState(false)
+  const isGroupRoute = ["/group", "/circles", "/loans"].some(
+    (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
+  )
 
   const activeNav = allNav.find(
     (item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to) && item.to !== "/"),
@@ -57,20 +62,35 @@ export function Topbar() {
           </Button>
 
           <ThemeToggle />
-          <NotificationsMenu />
+          <div className="hidden sm:block">
+            <NotificationsMenu />
+          </div>
 
-          <Button
-            onClick={() => setAddMoneyOpen(true)}
-            className="ml-0.5 hidden h-9 rounded-lg px-3.5 shadow-[0_6px_18px_-12px_var(--primary)] lg:inline-flex"
-            aria-label="Save money"
-          >
-            <Plus className="size-4" />
-            Save money
-          </Button>
+          {isGroupRoute ? (
+            location.pathname.startsWith("/loans") || workspace.circles.length === 0 ? null : (
+              <Button
+                onClick={() => setCircleOpen(true)}
+                className="ml-0.5 hidden h-9 rounded-lg px-3.5 shadow-[0_6px_18px_-12px_var(--primary)] lg:inline-flex"
+                aria-label="Start a circle"
+              >
+                <Plus className="size-4" />
+                New circle
+              </Button>
+            )
+          ) : (
+            <Button
+              onClick={() => setAddMoneyOpen(true)}
+              className="ml-0.5 hidden h-9 rounded-lg px-3.5 shadow-[0_6px_18px_-12px_var(--primary)] lg:inline-flex"
+              aria-label="Save money"
+            >
+              <Plus className="size-4" />
+              Save money
+            </Button>
+          )}
 
           <Link
             to="/settings"
-            className="ml-1 hidden size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary ring-1 ring-primary/15 transition-colors hover:bg-primary/15 md:flex"
+            className="ml-1 flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary ring-1 ring-primary/15 transition-colors hover:bg-primary/15"
             aria-label="Open your profile settings"
           >
             {initials(workspace.profile.name) || "?"}
@@ -80,6 +100,7 @@ export function Topbar() {
 
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       <GoalDialog open={addMoneyOpen} onOpenChange={setAddMoneyOpen} />
+      <CircleDialog open={circleOpen} onOpenChange={setCircleOpen} />
       <span className="sr-only" data-theme={resolvedTheme} />
     </header>
   )

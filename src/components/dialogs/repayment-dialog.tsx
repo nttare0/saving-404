@@ -74,7 +74,6 @@ export function RepaymentDialog({
                 value={amount}
                 onValueChange={setAmount}
                 placeholder="0"
-                autoFocus
               />
             </div>
 
@@ -88,7 +87,7 @@ export function RepaymentDialog({
                     variant="outline"
                     size="sm"
                     onClick={() => setAmount(value)}
-                    className="num h-7 rounded-full px-2.5 text-[10.5px]"
+                    className="num h-7 rounded-full px-2.5 text-xs"
                   >
                     {ratio === 1 ? "Full" : `${ratio * 100}%`} · {formatMoney(value)}
                   </Button>
@@ -97,7 +96,7 @@ export function RepaymentDialog({
             </div>
 
             <div className="rounded-xl border border-border/70 bg-muted/40 p-3.5">
-              <div className="flex items-center justify-between text-[11.5px]">
+              <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Repaid after this entry</span>
                 <span className="num font-medium">
                   {formatMoney(nextRepaid)} / {formatMoney(loan.totalDue)}
@@ -109,13 +108,13 @@ export function RepaymentDialog({
                 className="mt-2.5"
                 label="Loan repayment after this payment"
               />
-              <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
+              <div className="mt-2 flex justify-between text-xs text-muted-foreground">
                 <span>{Math.round(nextPct)}% of principal + interest</span>
                 <span className="num">{formatMoney(nextOutstanding)} left</span>
               </div>
             </div>
 
-            <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Interest is calculated as simple interest on the principal for the loan term.
             </p>
           </div>
