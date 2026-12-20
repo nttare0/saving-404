@@ -31,6 +31,9 @@ export type Circle = {
   nextPayout: { memberId: string; date: string; amount: number }
   meeting: string
   status: "active" | "forming"
+  sharedGroupId?: string
+  sharedJoinCode?: string
+  sharedMemberCount?: number
 }
 
 export type Contribution = {

@@ -29,6 +29,7 @@ import { ContributionDialog } from "@/components/dialogs/contribution-dialog"
 import { LoanDialog } from "@/components/dialogs/loan-dialog"
 import { RepaymentDialog } from "@/components/dialogs/repayment-dialog"
 import { MemberContributionsBar } from "@/components/charts/member-contributions-bar"
+import { ShareGroupCard } from "@/components/circles/share-group-card"
 import { useWorkspace } from "@/store/workspace"
 import {
   circleMemberTotals,
@@ -186,6 +187,8 @@ export function CircleDetailPage() {
           </div>
         </div>
       </div>
+
+      <ShareGroupCard circle={circle} />
 
       <Tabs defaultValue="members" className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

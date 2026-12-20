@@ -37,6 +37,12 @@ function redirectTo(path = "/") {
   return `${window.location.origin}${path}`
 }
 
+function currentPath() {
+  if (typeof window === "undefined") return "/"
+  const { pathname, search, hash } = window.location
+  return `${pathname || "/"}${search}${hash}`
+}
+
 function friendlyAuthError(message: string) {
   const lower = message.toLowerCase()
   if (lower.includes("invalid login credentials")) {
@@ -110,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: redirectTo("/") },
+      options: { emailRedirectTo: redirectTo(currentPath()) },
     })
     return {
       error: error ? friendlyAuthError(error.message) : null,
@@ -123,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: redirectTo("/") },
+      options: { emailRedirectTo: redirectTo(currentPath()) },
     })
     return { error: error ? friendlyAuthError(error.message) : null }
   }, [])
