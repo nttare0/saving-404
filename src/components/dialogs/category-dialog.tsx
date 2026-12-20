@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils"
 
 const bucketOptions: { id: Bucket; label: string; description: string; icon: LucideIcon }[] = [
   { id: "needs", label: "Needs", description: "Essentials like food, rent and transport.", icon: Home },
-  { id: "wants", label: "Wants", description: "Fun, extras and the occasional treat.", icon: Sparkles },
+  { id: "wants", label: "Wants", description: "Optional spending, not essentials.", icon: Sparkles },
   { id: "savings", label: "Savings", description: "Money you keep for later.", icon: PiggyBank },
 ]
 
@@ -99,8 +99,8 @@ export function CategoryDialog({
       <DialogContent className="max-h-[94dvh] overflow-hidden rounded-2xl border-border/80 p-0 max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl sm:max-w-[460px]">
         <form onSubmit={submit} className="flex max-h-[94dvh] flex-col">
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/20 sm:hidden" />
-          <DialogHeader className="shrink-0 border-b border-border/60 px-5 py-4 text-left">
-            <DialogTitle className="flex items-center gap-2 text-[17px] tracking-[-0.02em]">
+          <DialogHeader className="shrink-0 px-5 py-4 text-left">
+            <DialogTitle className="flex items-center gap-2 text-[18px] tracking-[-0.02em]">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Wallet className="size-4" />
               </span>
@@ -120,7 +120,6 @@ export function CategoryDialog({
                 onChange={(event) => setName(event.target.value)}
                 placeholder="e.g. School snacks"
                 className="h-12 rounded-xl text-[15px]"
-                autoFocus
               />
             </div>
 
@@ -144,18 +143,18 @@ export function CategoryDialog({
                       )}
                     >
                       <Icon className={cn("size-4", selected && "text-primary")} strokeWidth={1.9} />
-                      <span className="text-[11px] font-medium">{option.label}</span>
+                      <span className="text-xs font-medium">{option.label}</span>
                     </button>
                   )
                 })}
               </div>
-              <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {activeBucket?.description}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label>Pick a picture</Label>
+              <Label>Icon</Label>
               <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-7">
                 {categoryIconChoices.map((choice) => {
                   const Icon = categoryIcons[choice.id] ?? Wallet
@@ -184,7 +183,7 @@ export function CategoryDialog({
             <div className="space-y-1.5">
               <Label htmlFor="category-cap">Monthly limit</Label>
               <MoneyInput id="category-cap" value={cap} onValueChange={setCap} placeholder="0" />
-              <p className="text-[10.5px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 The most you want to spend here in one month.
               </p>
             </div>
@@ -198,18 +197,18 @@ export function CategoryDialog({
 
             {capValue > 0 ? (
               <div className="rounded-xl border border-border/60 bg-muted/30 px-3.5 py-3">
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {leftValue >= 0 ? "Left for this category" : "Over the limit"}
                 </p>
                 <p
                   className={cn(
-                    "num mt-0.5 text-[17px] font-semibold tracking-[-0.02em]",
+                    "num mt-0.5 text-[18px] font-semibold tracking-[-0.02em]",
                     leftValue < 0 && "text-rose-600 dark:text-rose-300",
                   )}
                 >
                   {formatMoney(Math.abs(leftValue))}
                 </p>
-                <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {leftValue >= 0
                     ? `Based on a ${formatMoney(capValue)} monthly limit.`
                     : `This is more than the ${formatMoney(capValue)} limit.`}
@@ -231,14 +230,14 @@ export function CategoryDialog({
                     : "text-muted-foreground hover:text-destructive",
                 )}
               >
-                {confirmDelete ? "Tap again to delete" : "Delete category"}
+                {confirmDelete ? "Confirm delete" : "Delete category"}
               </Button>
             ) : null}
             <div className="grid grid-cols-2 gap-2 sm:flex">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="h-11 sm:h-9">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="h-11 sm:h-10">
                 Cancel
               </Button>
-              <Button type="submit" disabled={!canSubmit} className="h-11 sm:h-9">
+              <Button type="submit" disabled={!canSubmit} className="h-11 sm:h-10">
                 {category ? "Save changes" : "Create category"}
               </Button>
             </div>

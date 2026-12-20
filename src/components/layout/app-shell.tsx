@@ -28,8 +28,8 @@ export function AppShell() {
           <Outlet />
         </main>
         <footer className="mx-auto w-full max-w-[1160px] px-4 pb-28 sm:px-6 lg:px-10 lg:pb-8">
-          <div className="flex flex-col gap-2 border-t border-border/60 pt-4 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <p>Saving 404 — steady saving, without the noise.</p>
+          <div className="flex flex-col gap-1.5 border-t border-border/60 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <p>Saving 404 · demo</p>
             <p className="num">Kigali · RWF</p>
           </div>
         </footer>

@@ -32,7 +32,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40 rounded-xl">
-        <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+        <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
           Appearance
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -40,7 +40,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           <DropdownMenuItem
             key={option.value}
             onClick={() => setTheme(option.value)}
-            className="gap-2 text-[13px]"
+            className="gap-2 text-sm"
           >
             <option.icon className="size-4 text-muted-foreground" />
             {option.label}

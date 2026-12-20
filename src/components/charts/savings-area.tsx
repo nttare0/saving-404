@@ -56,7 +56,7 @@ export function SavingsAreaChart({
         ]}
         content={({ point }) => (
           <div className="space-y-2 px-3.5 py-3">
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-chart-tooltip-muted">
+            <p className="text-xs font-medium text-chart-tooltip-muted">
               {formatDate(point.date as Date, "long")}
             </p>
             <div className="flex items-center gap-2">

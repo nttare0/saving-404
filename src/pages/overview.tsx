@@ -2,7 +2,6 @@ import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import {
   ArrowRight,
-  ArrowUpRight,
   CalendarDays,
   Coins,
   Laptop,
@@ -11,13 +10,12 @@ import {
   Plus,
   Shield,
   Target,
-  Vault,
   WalletCards,
   type LucideIcon,
 } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { StatCard } from "@/components/common/stat-card"
-import { Panel, SectionLabel } from "@/components/common/panel"
+import { Panel } from "@/components/common/panel"
 import { ProgressBar } from "@/components/common/progress-bar"
 import { Button } from "@/components/ui/button"
 import { SavingsAreaChart } from "@/components/charts/savings-area"
@@ -45,7 +43,7 @@ const goalIcons: Record<string, LucideIcon> = {
 const sourceMeta = {
   "auto-save": { label: "Auto-save", icon: PiggyBank, tone: "bg-primary/10 text-primary" },
   "round-up": { label: "Round-up", icon: Coins, tone: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
-  "top-up": { label: "Top-up", icon: Plus, tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
+  "top-up": { label: "Deposit", icon: Plus, tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
 } as const
 
 function greeting() {
@@ -75,8 +73,7 @@ export function OverviewPage() {
       1,
   )
   const safeDaily = Math.max(0, budget.remaining / daysLeft)
-  const lastMonth = Math.max(0, vault.saved - monthSaved)
-  const monthGrowth = lastMonth > 0 ? (monthSaved / lastMonth) * 100 : 0
+  const beforeThisMonth = Math.max(0, vault.saved - monthSaved)
 
   function openAdd(goalId?: string) {
     setGoalTarget(goalId)
@@ -84,11 +81,10 @@ export function OverviewPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         eyebrow={formatDate(new Date(), "long")}
         title={`${greeting()}, ${workspace.profile.firstName}`}
-        description="A calm view of your savings, your goals and this month's plan."
         actions={
           <Button className="h-10 gap-1.5 rounded-lg sm:h-9" onClick={() => openAdd()}>
             <Plus className="size-4" />
@@ -97,45 +93,38 @@ export function OverviewPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-3 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-3">
         <StatCard
           accent
-          label="My savings"
+          label="Total saved"
           value={formatMoney(vault.saved)}
-          icon={Vault}
-          delta={monthGrowth > 0 ? `+${formatPercent(monthGrowth, 1)}` : undefined}
-          hint={`${workspace.goals.length} goals · ${vault.completed} fully funded`}
+          icon={PiggyBank}
+          hint={`${workspace.goals.length} goals · ${vault.completed} funded`}
         />
         <StatCard
-          label="Saved this month"
+          label="This month"
           value={formatMoney(monthSaved)}
-          icon={PiggyBank}
+          icon={Coins}
           hint={
             workspace.vault.autoSave
-              ? `Auto-save of ${formatMoney(workspace.vault.monthlyAmount)} is on`
+              ? `${formatMoney(workspace.vault.monthlyAmount)} auto-save on the 2nd`
               : "Auto-save is paused"
           }
         />
         <StatCard
-          label="Still to save"
-          value={formatMoney(vault.remaining)}
-          icon={Target}
-          hint={`${Math.round(vault.progress)}% of ${formatMoney(vault.target)} funded`}
-        />
-        <StatCard
-          label="Left to spend"
+          label="Budget left"
           value={formatMoney(budget.remaining)}
           icon={WalletCards}
-          delta={formatPercent(budgetPct)}
+          delta={`${formatPercent(budgetPct)} used`}
           deltaTone={budgetPct >= 100 ? "negative" : budgetPct >= 78 ? "neutral" : "positive"}
-          hint={`${formatMoney(budget.spent)} of ${formatMoney(workspace.budget.monthlyIncome)} used`}
+          hint={`${formatMoney(budget.spent)} of ${formatMoney(workspace.budget.monthlyIncome)} spent`}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Panel
-          title="Your savings"
-          description="Money in your personal savings, month by month."
+          title="Savings balance"
+          description="End-of-month balance."
           action={
             <div className="flex rounded-lg border border-border/70 bg-muted/40 p-0.5" role="group" aria-label="Chart range">
               {(["6m", "12m"] as Range[]).map((option) => (
@@ -145,7 +134,7 @@ export function OverviewPage() {
                   onClick={() => setRange(option)}
                   aria-pressed={range === option}
                   className={cn(
-                    "rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                    "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                     range === option
                       ? "bg-card text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground",
@@ -159,7 +148,7 @@ export function OverviewPage() {
           bodyClassName="pt-2"
         >
           <SavingsAreaChart data={chartData} />
-          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/60 pt-4 text-[11.5px] text-muted-foreground">
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/60 pt-4 text-sm text-muted-foreground">
             <span className="num">
               This month{" "}
               <span className="font-medium text-emerald-700 dark:text-emerald-300">
@@ -167,33 +156,33 @@ export function OverviewPage() {
               </span>
             </span>
             <span className="num">
-              Last month <span className="font-medium text-foreground">{formatMoney(lastMonth)}</span>
+              Before this month <span className="font-medium text-foreground">{formatMoney(beforeThisMonth)}</span>
             </span>
             <Link to="/vault" className="ml-auto inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              Open my savings <ArrowRight className="size-3" />
+              View savings <ArrowRight className="size-3.5" />
             </Link>
           </div>
         </Panel>
 
         <Panel
-          title="This month's plan"
-          description={`${formatDate(new Date(), "month")} · ${workspace.budget.framework} budgeting`}
+          title="Budget"
+          description={`${formatDate(new Date(), "month")} · ${workspace.budget.framework}`}
           action={
             <Link
               to="/budget"
-              className="inline-flex items-center gap-1 text-[11.5px] font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
-              Open <ArrowUpRight className="size-3.5" />
+              View budget <ArrowRight className="size-3.5" />
             </Link>
           }
         >
-          <div className="rounded-xl border border-border/70 bg-muted/30 p-3.5">
+          <div className="rounded-xl bg-muted/40 p-4">
             <div className="flex items-end justify-between gap-3">
               <div>
-                <p className="text-[11px] text-muted-foreground">Left to spend</p>
-                <p className="num mt-1 text-[22px] font-semibold tracking-[-0.03em]">{formatMoney(budget.remaining)}</p>
+                <p className="text-xs text-muted-foreground">Left to spend</p>
+                <p className="num mt-1 text-[26px] font-semibold tracking-[-0.035em]">{formatMoney(budget.remaining)}</p>
               </div>
-              <span className="num rounded-full bg-card px-2 py-1 text-[10.5px] font-medium text-muted-foreground ring-1 ring-border/70">
+              <span className="num pb-0.5 text-xs font-medium text-muted-foreground">
                 {formatPercent(budgetPct)} used
               </span>
             </div>
@@ -203,7 +192,7 @@ export function OverviewPage() {
               className="mt-3 h-1.5"
               label="Budget used"
             />
-            <div className="mt-2.5 flex justify-between text-[10.5px] text-muted-foreground">
+            <div className="mt-2.5 flex justify-between text-xs text-muted-foreground">
               <span>{formatMoney(budget.spent)} spent</span>
               <span className="num">≈ {formatMoney(safeDaily)} / day</span>
             </div>
@@ -217,11 +206,11 @@ export function OverviewPage() {
               const pct = (spent / Math.max(1, cap)) * 100
               return (
                 <div key={bucket}>
-                  <div className="flex items-center justify-between text-[11.5px]">
+                  <div className="flex items-center justify-between text-sm">
                     <span className="capitalize text-muted-foreground">{bucket}</span>
                     <span className="num text-foreground">
                       {formatMoney(spent)}{" "}
-                      <span className="text-muted-foreground">/ {formatMoney(cap)}</span>
+                      <span className="text-muted-foreground">of {formatMoney(cap)}</span>
                     </span>
                   </div>
                   <ProgressBar
@@ -235,22 +224,21 @@ export function OverviewPage() {
             })}
           </div>
 
-          <div className="mt-4 flex items-start gap-2 rounded-lg bg-primary/[0.05] px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+          <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted/40 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
             <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-primary" />
             {workspace.budget.rolloverMode === "rollover"
-              ? `${formatMoney(budget.unused)} of money left rolls into next month.`
-              : `${formatMoney(budget.unused)} of money left sweeps into your savings.`}
+              ? `Unspent ${formatMoney(budget.unused)} rolls into next month.`
+              : `Unspent ${formatMoney(budget.unused)} moves to savings.`}
           </div>
         </Panel>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <Panel
-          title="Your goals"
-          description="Give every goal its own finish line."
+          title="Goals"
           action={
-            <Link to="/vault" className="inline-flex items-center gap-1 text-[11.5px] font-medium text-primary hover:underline">
-              My savings <ArrowRight className="size-3" />
+            <Link to="/vault" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+              Manage goals <ArrowRight className="size-3.5" />
             </Link>
           }
           bodyClassName="p-2 sm:p-2.5"
@@ -281,8 +269,8 @@ export function OverviewPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[12.5px] font-medium">{goal.name}</span>
-                      <span className="num shrink-0 text-[10.5px] text-muted-foreground">
+                      <span className="truncate text-sm font-medium">{goal.name}</span>
+                      <span className="num shrink-0 text-xs text-muted-foreground">
                         {formatDate(goal.deadline, "short")}
                       </span>
                     </span>
@@ -300,18 +288,18 @@ export function OverviewPage() {
                           style={{ width: `${Math.min(100, pct)}%` }}
                         />
                       </span>
-                      <span className="num shrink-0 text-[9.5px] text-muted-foreground">
-                        {formatCompactMoney(goal.saved)} / {formatCompactMoney(goal.target).replace("RWF ", "")}
+                      <span className="num shrink-0 text-xs text-muted-foreground">
+                        {formatCompactMoney(goal.saved)} of {formatCompactMoney(goal.target).replace("RWF ", "")}
                       </span>
                     </span>
                   </span>
                   {done ? (
-                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                       Funded
                     </span>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border/80 bg-card px-2 py-1.5 text-[10.5px] font-medium text-primary shadow-soft transition-colors group-hover:border-primary/25 group-hover:bg-primary/[0.04]">
-                      <Plus className="size-3" />
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border/80 bg-card px-2.5 py-1.5 text-xs font-medium text-primary transition-colors group-hover:border-primary/25 group-hover:bg-primary/[0.04]">
+                      <Plus className="size-3.5" />
                       Save
                     </span>
                   )}
@@ -321,12 +309,7 @@ export function OverviewPage() {
           </div>
         </Panel>
 
-        <Panel
-          title="Recent activity"
-          description="Money moving into your savings."
-          action={<SectionLabel>Latest</SectionLabel>}
-          bodyClassName="p-2 sm:p-2.5"
-        >
+        <Panel title="Recent deposits" bodyClassName="p-2 sm:p-2.5">
           <div className="divide-y divide-border/50">
             {activity.map((item) => {
               const meta = sourceMeta[item.source]
@@ -337,12 +320,12 @@ export function OverviewPage() {
                     <Icon className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12.5px] font-medium">{item.goalName}</p>
-                    <p className="truncate text-[10.5px] text-muted-foreground">
+                    <p className="truncate text-sm font-medium">{item.goalName}</p>
+                    <p className="truncate text-xs text-muted-foreground">
                       {meta.label} · {formatDate(item.date)}
                     </p>
                   </div>
-                  <span className="num text-[11.5px] font-medium text-emerald-700 dark:text-emerald-300">
+                  <span className="num text-sm font-medium text-emerald-700 dark:text-emerald-300">
                     +{formatMoney(item.amount)}
                   </span>
                 </div>
@@ -351,8 +334,8 @@ export function OverviewPage() {
           </div>
           {activity.length === 0 ? (
             <div className="px-3 py-8 text-center">
-              <p className="text-[13px] font-medium">No savings yet</p>
-              <p className="mt-1 text-[11.5px] text-muted-foreground">
+              <p className="text-sm font-medium">No savings yet</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">
                 Save once and it will show up here.
               </p>
             </div>

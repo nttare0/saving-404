@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowRight, Search, Target } from "lucide-react"
+import { Search, Target } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -103,17 +103,17 @@ export function SearchDialog({
             }}
             placeholder="Search pages and goals…"
             aria-label="Search"
-            className="h-14 w-full bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+            className="h-14 w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
             autoFocus
           />
-          <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:block">
+          <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground sm:block">
             esc
           </kbd>
         </div>
         <div className="max-h-[360px] overflow-y-auto p-2">
           {results.length ? (
             <>
-              <p className="px-2.5 pb-1.5 pt-1 text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="px-2.5 pb-1.5 pt-1 text-xs font-medium text-muted-foreground">
                 {query ? "Results" : "Jump to"}
               </p>
               {results.map((result, index) => (
@@ -131,17 +131,16 @@ export function SearchDialog({
                     <result.icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium">{result.label}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">{result.detail}</span>
+                    <span className="block truncate text-sm font-medium">{result.label}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{result.detail}</span>
                   </span>
-                  <ArrowRight className="size-3.5 text-muted-foreground/50" />
                 </button>
               ))}
             </>
           ) : (
             <div className="px-3 py-10 text-center">
-              <p className="text-[13px] font-medium">No results for “{query}”</p>
-              <p className="mt-1 text-[11.5px] text-muted-foreground">
+              <p className="text-sm font-medium">No results for “{query}”</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">
                 Try a goal name, or a page like Budget.
               </p>
             </div>

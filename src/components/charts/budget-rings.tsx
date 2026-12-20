@@ -39,8 +39,8 @@ export function BudgetRings({
         defaultLabel="Spent this month"
         prefix="RWF "
         formatOptions={{ notation: "compact", maximumFractionDigits: 1 }}
-        valueClassName="num text-[17px] font-semibold tracking-[-0.03em] text-foreground"
-        labelClassName="mt-1 text-[9.5px] leading-tight text-muted-foreground"
+        valueClassName="num text-[18px] font-semibold tracking-[-0.03em] text-foreground"
+        labelClassName="mt-1 text-xs leading-tight text-muted-foreground"
       />
       <span className="sr-only">
         {`Spent ${formatPlain(totalSpent)} this month across needs, wants and savings.`}

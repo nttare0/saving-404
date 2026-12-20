@@ -40,7 +40,7 @@ export function StatusBadge({
   return (
     <Badge
       variant="outline"
-      className={cn("gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium", tones[tone].className, className)}
+      className={cn("gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium", tones[tone].className, className)}
     >
       {dot ? <span className={cn("size-1.5 rounded-full", tones[tone].dot)} /> : null}
       {children}
