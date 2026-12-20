@@ -15,7 +15,7 @@ carried no information, it counted as slop.
 | Savings | 6.5 | 8.5 | Good flow, but poetic headlines (“A small, steady habit beats a big maybe.”), a 32/36px number with no hierarchy, and too many separators. |
 | Budget | 5.5 | 8.0 | Four stats, “Available” instead of a concrete label, misleading 50/30/20 target line in zero-based mode, busy bucket headers. |
 | Settings | 4.0 | 8.0 | Marketing copy in a settings screen (“Tune how Saving 404 looks, how it nudges you…”), 9.5/10.5px labels, a whole “About” card of filler. |
-| App shell, sidebar, top bar | 6.0 | 8.5 | Logo tagline (“Money, on purpose”), noisy breadcrumb, eyebrow caps everywhere, 10px nav labels, layered shadows. |
+| App shell, sidebar, top bar | 6.0 | 9.0 | Logo tagline (“Money, on purpose”), noisy breadcrumb, eyebrow caps everywhere, 10px nav labels, layered shadows, empty space in the sidebar. |
 | Dialogs and mobile sheets | 6.0 | 8.0 | Uppercase micro-labels, 10.5px quick amounts, cramped four-column targets, auto-focused inputs fighting the sheet animation. |
 | Empty, error, and notification states | 5.0 | 8.0 | “This page wandered off”, “Worth a look”, “Nothing needs a decision today”. |
 | Mobile at 320px | 6.5 | 8.5 | Three stat cards squeezed at 640px, 10px tab labels, four-column amount chips, two header buttons that wrapped. |
@@ -23,7 +23,7 @@ carried no information, it counted as slop.
 | Color and surfaces | 4.0 | 8.5 | Violet radial wash, gradient stat accents, gradient progress bars, shadows on every card. |
 | Product copy | 4.5 | 8.5 | Calm/quiet/steady language, decorative subtitles, “top-up”, “vault”, generic reassurance. |
 | README and page metadata | 3.0 | 8.0 | “A calm workspace…”, “restrained, spacious product language”, title “Save on purpose”. |
-| **Overall** | **5.1** | **8.3** |  |
+| **Overall** | **5.1** | **8.4** |  |
 
 ## What changed, surface by surface
 
@@ -78,15 +78,21 @@ carried no information, it counted as slop.
   confirmation is “Confirm reset”, not “Click again”.
 - Form labels are 14px; descriptions are 12px; no 9.5/10.5px labels remain.
 
-### App shell, sidebar, top bar — 6.0 → 8.5
+### App shell, sidebar, top bar — 6.0 → 9.0
 - Removed the logo tagline **“Money, on purpose”** and the footer tagline **“steady
   saving, without the noise.”** The mark, wordmark, and a factual footer (“Saving 404 ·
   demo”, “Kigali · RWF”) are enough.
 - Replaced the “Saving › Budget” breadcrumb with just the current page name.
-- Sidebar group labels are sentence-case 12px instead of 11px uppercase tracking.
+- Sidebar group labels are gone. With only four destinations, “Money” and “Account” were
+  overhead; the primary list is Home, Savings, and Budget.
+- The month’s budget summary is pinned to the bottom of the sidebar as one clickable card:
+  amount left, percent used, progress, and amount spent.
+- Settings moved to the profile row at the bottom, marked by a gear. That removes the
+  duplicate settings destination and the dead “help” block.
+- Active nav is a soft primary tint with a semibold label. Removed the ring, shadow, and
+  left rail that were doing the same job three times.
 - Mobile tabs are 11px (the minimum for five tabs at 320px); no other visible label is
   below 12px.
-- Removed the sidebar “help” block and saved-state line.
 - Search and notification menus use sentence case. “Worth a look” is now **Alerts**;
   “You are all clear. Nothing needs a decision today.” is now **No alerts.**
 
