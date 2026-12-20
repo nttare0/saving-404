@@ -134,8 +134,12 @@ export function Sidebar() {
         >
           <MemberAvatar name={workspace.profile.name} tone="violet" size="md" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{workspace.profile.name}</span>
-            <span className="block truncate text-xs text-muted-foreground">{workspace.profile.role}</span>
+            <span className="block truncate text-sm font-medium">
+              {workspace.profile.name || "Your profile"}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {workspace.profile.name ? workspace.profile.role : "Add your name and details"}
+            </span>
           </span>
           <Settings2
             className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"

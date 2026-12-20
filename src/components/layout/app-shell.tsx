@@ -29,7 +29,7 @@ export function AppShell() {
         </main>
         <footer className="mx-auto w-full max-w-[1160px] px-4 pb-28 sm:px-6 lg:px-10 lg:pb-8">
           <div className="flex flex-col gap-1.5 border-t border-border/60 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <p>Saving 404 · demo</p>
+            <p>Saving 404</p>
             <p className="num">Kigali · RWF</p>
           </div>
         </footer>

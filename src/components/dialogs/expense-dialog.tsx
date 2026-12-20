@@ -118,6 +118,11 @@ export function ExpenseDialog({
                   })}
                 </SelectContent>
               </Select>
+              {workspace.budget.categories.length === 0 ? (
+                <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                  Add a category on the Budget page before logging an expense.
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-1.5">

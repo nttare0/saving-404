@@ -113,7 +113,7 @@ export function SettingsPage() {
     }
     resetWorkspace()
     setConfirmReset(false)
-    toast.success("Demo data restored")
+    toast.success("All data cleared", { description: "This browser now starts empty." })
   }
 
   function toggleNotification(id: (typeof notificationOptions)[number]["id"], checked: boolean) {
@@ -253,11 +253,11 @@ export function SettingsPage() {
               ))}
             </div>
             <p className="mt-3 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
-              Alerts appear in the bell menu. This demo does not send email or push notifications.
+              Alerts appear in the bell menu. This app does not send email or push notifications.
             </p>
           </Panel>
 
-          <Panel title="Data" description="Export, restore a backup, or reset the demo.">
+          <Panel title="Data" description="Export, restore a backup, or clear local data.">
             <div className="space-y-3">
               <div className="rounded-lg bg-muted/40 px-3.5 py-3">
                 <p className="text-xs font-medium">Saved records</p>
@@ -302,7 +302,7 @@ export function SettingsPage() {
                 )}
               >
                 <RotateCcw className="size-4" />
-                {confirmReset ? "Confirm reset" : "Reset demo data"}
+                {confirmReset ? "Confirm clear" : "Clear all data"}
               </Button>
 
               <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
@@ -312,7 +312,7 @@ export function SettingsPage() {
             </div>
           </Panel>
 
-          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.4 · Kigali, Rwanda</p>
+          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.5 · Kigali, Rwanda</p>
         </div>
       </div>
     </div>

@@ -1,7 +1,8 @@
 # Saving 404
 
-A front-end demo for personal savings goals and a monthly budget. Amounts are in Rwandan
-francs (RWF). Everything is stored in `localStorage`; nothing is sent to a server.
+A local-first app for personal savings goals and a monthly budget. Amounts are in Rwandan
+francs (RWF). Everything is stored in `localStorage`; nothing is sent to a server. The app
+starts empty — every goal, deposit, expense, and budget figure is entered by you.
 
 ## Features
 
@@ -32,12 +33,12 @@ francs (RWF). Everything is stored in `localStorage`; nothing is sent to a serve
 - Profile name, phone, and email.
 - Light, dark, or system theme.
 - Reminder preferences, surfaced as alerts in the bell menu.
-- Export the workspace as JSON, import a backup, or reset to the demo data.
+- Export the workspace as JSON, import a backup, or clear local data.
 
 ## Group saving is disabled
 
-Circles, contributions, payouts, loans, interest, and arrears remain in the codebase and
-seed data, but they are not reachable from the interface.
+Circles, contributions, payouts, loans, interest, and arrears remain in the codebase, but
+they are not reachable from the interface.
 
 `src/lib/features.ts` holds one switch:
 
@@ -81,16 +82,16 @@ src/
     dialogs/     Goal, category, expense (plus disabled group dialogs)
     layout/      Sidebar, top bar, mobile nav, search, notifications, theme
     ui/          Vendored shadcn/ui primitives
-  lib/           Seed data, formatting, analytics, feature flag, reminder prefs
+  lib/           Empty workspace types, formatting, analytics, feature flag, prefs
   pages/         Home, savings, budget, settings, 404 (plus disabled group pages)
   store/         Persisted workspace reducer and actions
 ```
 
-## Demo data
+## Starting data
 
-Three personal goals, eight spending categories, five expense records, and six savings
-deposits. Reset from
-**Settings → Data → Reset demo data**.
+The workspace starts empty: no goals, categories, expenses, deposits, or budget figures.
+Add your income and limits on **Budget**, then create a goal on **Savings**. Clearing data
+from **Settings → Data → Clear all data** returns to that empty state.
 
 ## Deploy
 

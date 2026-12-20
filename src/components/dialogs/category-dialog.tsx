@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { Home, PiggyBank, Sparkles, Wallet, type LucideIcon } from "lucide-react"
+import { Home, Sparkles, Wallet, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -22,7 +22,6 @@ import { cn } from "@/lib/utils"
 const bucketOptions: { id: Bucket; label: string; description: string; icon: LucideIcon }[] = [
   { id: "needs", label: "Needs", description: "Essentials like food, rent and transport.", icon: Home },
   { id: "wants", label: "Wants", description: "Optional spending, not essentials.", icon: Sparkles },
-  { id: "savings", label: "Savings", description: "Money you keep for later.", icon: PiggyBank },
 ]
 
 export function CategoryDialog({
@@ -125,7 +124,7 @@ export function CategoryDialog({
 
             <div className="space-y-2">
               <Label>Which group?</Label>
-              <div className="grid grid-cols-3 gap-2" role="group" aria-label="Category group">
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Category group">
                 {bucketOptions.map((option) => {
                   const Icon = option.icon
                   const selected = bucket === option.id

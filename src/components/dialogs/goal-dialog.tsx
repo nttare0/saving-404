@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { ArrowLeft, ArrowRight, Check, Delete, PiggyBank } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,7 @@ export function GoalDialog({
   defaultGoalId?: string
 }) {
   const { workspace, addToGoal } = useWorkspace()
+  const navigate = useNavigate()
   const [step, setStep] = useState<1 | 2>(1)
   const [goalId, setGoalId] = useState("")
   const [amount, setAmount] = useState<number | "">("")
@@ -191,6 +193,25 @@ export function GoalDialog({
                   <span className="text-xs font-medium text-primary">Change</span>
                 </button>
 
+                {workspace.goals.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border/80 px-4 py-6 text-center">
+                    <p className="text-sm font-medium">No goals yet</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      Create a goal first, then come back to add money.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="mt-3 h-10 rounded-lg"
+                      onClick={() => {
+                        onOpenChange(false)
+                        navigate("/vault")
+                      }}
+                    >
+                      Create a goal
+                    </Button>
+                  </div>
+                ) : (
                 <div className="space-y-1.5" role="group" aria-label="Savings goal">
                   {workspace.goals.map((item) => {
                     const Icon = goalIcon(item.icon)
@@ -265,8 +286,9 @@ export function GoalDialog({
                     )
                   })}
                 </div>
+                )}
 
-                {!goal ? (
+                {workspace.goals.length === 0 ? null : !goal ? (
                   <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                     Pick a goal to continue.
                   </p>

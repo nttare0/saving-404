@@ -116,7 +116,9 @@ export function VaultPage() {
               {formatMoney(personal)}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              of {formatMoney(targetTotal)} across {workspace.goals.length} goals · {completed} funded
+              {workspace.goals.length
+                ? `of ${formatMoney(targetTotal)} across ${workspace.goals.length} goals · ${completed} funded`
+                : "No goals yet. Create one to start saving."}
             </p>
           </div>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:gap-10">

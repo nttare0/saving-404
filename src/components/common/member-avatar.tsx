@@ -41,7 +41,7 @@ export function MemberAvatar({
         className,
       )}
     >
-      {initials(name)}
+      {initials(name) || "?"}
     </span>
   )
 }
