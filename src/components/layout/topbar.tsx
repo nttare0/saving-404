@@ -9,12 +9,14 @@ import { GoalDialog } from "@/components/dialogs/goal-dialog"
 import { CircleDialog } from "@/components/dialogs/circle-dialog"
 import { Button } from "@/components/ui/button"
 import { useWorkspace } from "@/store/workspace"
+import { useAuth } from "@/components/auth/auth-provider"
 import { useTheme } from "@/components/theme-provider"
 import { allNav } from "@/components/layout/nav-config"
-import { initials } from "@/lib/format"
+import { ProfileAvatar, profileAvatarSeed } from "@/components/common/profile-avatar"
 
 export function Topbar() {
   const { workspace } = useWorkspace()
+  const { user } = useAuth()
   const { resolvedTheme } = useTheme()
   const location = useLocation()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -90,10 +92,15 @@ export function Topbar() {
 
           <Link
             to="/settings"
-            className="ml-1 flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary ring-1 ring-primary/15 transition-colors hover:bg-primary/15"
+            className="ml-1 rounded-full ring-1 ring-border/70 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             aria-label="Open your profile settings"
           >
-            {initials(workspace.profile.name) || "?"}
+            <ProfileAvatar
+              seed={profileAvatarSeed(user?.id, workspace.profile.email, workspace.profile.name)}
+              name={workspace.profile.name}
+              size="md"
+              className="size-8"
+            />
           </Link>
         </div>
       </div>

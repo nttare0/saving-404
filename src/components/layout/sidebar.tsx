@@ -4,11 +4,12 @@ import { Logo } from "@/components/layout/logo"
 import { groupNav, personalNav } from "@/components/layout/nav-config"
 import { GROUP_SAVING_ENABLED } from "@/lib/features"
 import { useWorkspace } from "@/store/workspace"
+import { useAuth } from "@/components/auth/auth-provider"
 import { budgetTotals, monthToDateSavings, workspaceTotals } from "@/lib/analytics"
 import { goalIcon } from "@/lib/goal-icons"
 import { formatDate, formatMoney, formatPercent } from "@/lib/format"
 import { ProgressBar } from "@/components/common/progress-bar"
-import { MemberAvatar } from "@/components/common/member-avatar"
+import { ProfileAvatar, profileAvatarSeed } from "@/components/common/profile-avatar"
 import { cn } from "@/lib/utils"
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -23,6 +24,7 @@ function navClass({ isActive }: { isActive: boolean }) {
 
 export function Sidebar() {
   const { workspace } = useWorkspace()
+  const { user } = useAuth()
   const location = useLocation()
   const isGroupRoute = ["/group", "/circles", "/loans"].some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
@@ -185,7 +187,11 @@ export function Sidebar() {
             )
           }
         >
-          <MemberAvatar name={workspace.profile.name} tone="violet" size="md" />
+          <ProfileAvatar
+            seed={profileAvatarSeed(user?.id, workspace.profile.email, workspace.profile.name)}
+            name={workspace.profile.name}
+            size="md"
+          />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">
               {workspace.profile.name || "Your profile"}

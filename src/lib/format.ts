@@ -78,3 +78,25 @@ export function initials(name: string) {
 export function titleCase(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
+
+/**
+ * A readable name suggestion from an email local part, e.g.
+ * `jane.doe+save@example.com` -> `Jane Doe`.
+ */
+export function nameFromEmail(email: string) {
+  const local = email.split("@")[0]?.trim() ?? ""
+  const words = local
+    .replace(/\+.*$/, "")
+    .replace(/[._-]+/g, " ")
+    .replace(/\d+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+
+  if (!words) return "Saver"
+  return words
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((word) => titleCase(word.toLowerCase()))
+    .join(" ")
+}
