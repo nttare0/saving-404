@@ -3,7 +3,8 @@ import { ArrowUpRight, Settings2 } from "lucide-react"
 import { Logo } from "@/components/layout/logo"
 import { primaryNav } from "@/components/layout/nav-config"
 import { useWorkspace } from "@/store/workspace"
-import { budgetTotals } from "@/lib/analytics"
+import { budgetTotals, monthToDateSavings } from "@/lib/analytics"
+import { goalIcon } from "@/lib/goal-icons"
 import { formatDate, formatMoney, formatPercent } from "@/lib/format"
 import { ProgressBar } from "@/components/common/progress-bar"
 import { MemberAvatar } from "@/components/common/member-avatar"
@@ -21,9 +22,18 @@ function navClass({ isActive }: { isActive: boolean }) {
 
 export function Sidebar() {
   const { workspace } = useWorkspace()
-  const budget = budgetTotals(workspace.budget.categories, workspace.budget.monthlyIncome)
-  const spentPct = (budget.spent / Math.max(1, workspace.budget.monthlyIncome)) * 100
+  const budget = budgetTotals(
+    workspace.budget.categories,
+    workspace.budget.monthlyIncome,
+    workspace.budget.savingsTarget,
+    monthToDateSavings(workspace),
+  )
+  const usedPct = (budget.committed / Math.max(1, workspace.budget.monthlyIncome)) * 100
   const overBudget = budget.remaining < 0
+  const nextGoal = workspace.goals
+    .filter((goal) => goal.saved < goal.target)
+    .sort((a, b) => b.saved / Math.max(1, b.target) - a.saved / Math.max(1, a.target))[0]
+  const NextGoalIcon = goalIcon(nextGoal?.icon)
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[244px] flex-col border-r border-sidebar-border bg-sidebar lg:flex">
@@ -51,6 +61,32 @@ export function Sidebar() {
           ))}
         </div>
 
+        {nextGoal ? (
+          <div className="mt-5 border-t border-sidebar-border/70 px-2 pt-4">
+            <p className="text-xs font-medium text-muted-foreground">Next goal</p>
+            <NavLink
+              to="/savings"
+              className="group mt-2 flex items-center gap-2.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.07] text-primary">
+                <NextGoalIcon className="size-4" strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{nextGoal.name}</span>
+                <span className="num block text-xs text-muted-foreground">
+                  {Math.round((nextGoal.saved / Math.max(1, nextGoal.target)) * 100)}% ·{" "}
+                  {formatMoney(nextGoal.target - nextGoal.saved)} to go
+                </span>
+              </span>
+            </NavLink>
+            <ProgressBar
+              value={(nextGoal.saved / Math.max(1, nextGoal.target)) * 100}
+              className="mt-2 h-1"
+              label={`${nextGoal.name} progress`}
+            />
+          </div>
+        ) : null}
+
         <div className="mt-auto pt-6">
           <NavLink
             to="/budget"
@@ -70,14 +106,14 @@ export function Sidebar() {
               </span>
             </p>
             <ProgressBar
-              value={spentPct}
-              tone={spentPct >= 100 ? "over" : spentPct >= 78 ? "warn" : "accent"}
+              value={usedPct}
+              tone={usedPct >= 100 ? "over" : usedPct >= 78 ? "warn" : "accent"}
               className="mt-2.5 h-1.5"
-              label="Monthly budget used"
+              label="Monthly income committed"
             />
             <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{formatPercent(spentPct)} used</span>
-              <span className="num">{formatMoney(budget.spent)} spent</span>
+              <span>{formatPercent(usedPct)} committed</span>
+              <span className="num">{formatMoney(budget.setAside)} saved</span>
             </div>
           </NavLink>
         </div>
@@ -87,6 +123,7 @@ export function Sidebar() {
         <NavLink
           to="/settings"
           aria-label="Open settings"
+          title="Settings"
           className={({ isActive }) =>
             cn(
               "group flex items-center gap-2.5 rounded-xl p-2 transition-colors",
@@ -100,7 +137,11 @@ export function Sidebar() {
             <span className="block truncate text-sm font-medium">{workspace.profile.name}</span>
             <span className="block truncate text-xs text-muted-foreground">{workspace.profile.role}</span>
           </span>
-          <Settings2 className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground" />
+          <Settings2
+            className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
+            aria-hidden="true"
+          />
+          <span className="sr-only">Settings</span>
         </NavLink>
       </div>
     </aside>

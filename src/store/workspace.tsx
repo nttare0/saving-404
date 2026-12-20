@@ -12,7 +12,9 @@ import {
   type BudgetState,
   type Circle,
   type Contribution,
+  type Expense,
   type Framework,
+  type Goal,
   type Loan,
   type Member,
   type RolloverMode,
@@ -58,49 +60,78 @@ type NewCategory = {
   icon?: string
 }
 
+type NewGoal = {
+  name: string
+  target: number
+  deadline: string
+  icon: string
+}
+
+type GoalPatch = Partial<Omit<Goal, "id" | "saved">>
+
+type ExpenseInput = {
+  categoryId: string
+  amount: number
+  note: string
+}
+
+type ExpensePatch = Partial<ExpenseInput>
+
 type WorkspaceContextValue = {
   workspace: Workspace
   addContribution: (input: NewContribution) => void
   addLoan: (input: NewLoan) => void
   recordRepayment: (loanId: string, amount: number) => void
   addCircle: (input: NewCircle) => void
-  updateBudget: (patch: Partial<Pick<BudgetState, "monthlyIncome" | "rolloverMode" | "sweepUnused">>) => void
+  updateBudget: (
+    patch: Partial<Pick<BudgetState, "monthlyIncome" | "savingsTarget" | "rolloverMode" | "sweepUnused">>,
+  ) => void
   setFramework: (framework: Framework) => void
   updateCategory: (id: string, patch: Partial<Omit<BudgetCategory, "id">>) => void
   addCategory: (input: NewCategory) => void
   removeCategory: (id: string) => void
   addMember: (input: Omit<Member, "id" | "tone"> & { tone?: Member["tone"] }) => void
+  addExpense: (input: ExpenseInput) => void
+  updateExpense: (id: string, patch: ExpensePatch) => void
+  removeExpense: (id: string) => void
   addToGoal: (goalId: string, amount: number) => void
+  withdrawFromGoal: (goalId: string, amount: number) => void
+  sweepToSavings: (amount: number) => void
+  addGoal: (input: NewGoal) => void
+  updateGoal: (id: string, patch: GoalPatch) => void
+  removeGoal: (id: string) => void
   updateProfile: (patch: Partial<Workspace["profile"]>) => void
   updateVault: (patch: Partial<Workspace["vault"]>) => void
+  importWorkspace: (raw: unknown) => boolean
   resetWorkspace: () => void
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null)
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+function looksLikeWorkspace(value: unknown): value is Workspace {
+  if (!isRecord(value)) return false
+  if (!isRecord(value.profile) || typeof value.profile.name !== "string") return false
+  if (!isRecord(value.budget) || !Array.isArray(value.budget.categories)) return false
+  if (!Array.isArray(value.goals) || !Array.isArray(value.vaultLog)) return false
+  if (!isRecord(value.vault) || typeof value.vault.monthlyAmount !== "number") return false
+  return true
+}
+
 function normalizeWorkspace(parsed: Workspace): Workspace {
-  const legacySavings = parsed.budget.categories.filter(
-    (category) => category.id === "circle-saving" || category.id === "personal-saving",
-  )
-  const categories = (legacySavings.length
-    ? [
-        ...parsed.budget.categories.filter(
-          (category) => category.id !== "circle-saving" && category.id !== "personal-saving",
-        ),
-        {
-          id: "vault-saving",
-          name: "Savings deposits",
-          bucket: "savings" as const,
-          cap: legacySavings.reduce((total, category) => total + category.cap, 0),
-          spent: legacySavings.reduce((total, category) => total + category.spent, 0),
-          icon: "piggy-bank",
-        },
-      ]
-    : parsed.budget.categories).map((category) =>
-    category.id === "vault-saving" && category.name === "Vault deposits"
-      ? { ...category, name: "Savings deposits", icon: "piggy-bank" }
-      : category,
-  )
+  // Older workspaces kept savings as budget categories. Savings now live on the
+  // goals ledger, so fold the old caps into a single monthly target and drop the
+  // duplicate categories.
+  const legacySavings = parsed.budget.categories.filter((category) => category.bucket === "savings")
+  const legacyTarget = legacySavings.reduce((total, category) => total + category.cap, 0)
+  const savingsTarget =
+    (parsed.budget as Partial<BudgetState>).savingsTarget ??
+    legacyTarget ??
+    Math.round((parsed.budget.monthlyIncome * 0.2) / 1000) * 1000
+  const categories = parsed.budget.categories.filter((category) => category.bucket !== "savings")
 
   return {
     ...parsed,
@@ -108,9 +139,14 @@ function normalizeWorkspace(parsed: Workspace): Workspace {
       ...parsed.profile,
       role: parsed.profile.role === "Workspace owner" ? "Personal saver" : parsed.profile.role,
     },
-    budget: { ...parsed.budget, categories },
+    budget: {
+      ...parsed.budget,
+      savingsTarget: savingsTarget || Math.round((parsed.budget.monthlyIncome * 0.2) / 1000) * 1000,
+      categories,
+    },
     vault: parsed.vault ?? seedWorkspace.vault,
     vaultLog: parsed.vaultLog ?? seedWorkspace.vaultLog,
+    expenses: parsed.expenses ?? [],
   }
 }
 
@@ -128,18 +164,25 @@ function loadWorkspace(): Workspace {
 }
 
 function rebalance(categories: BudgetCategory[], income: number): BudgetCategory[] {
-  const shares = { needs: 0.5, wants: 0.3, savings: 0.2 }
-  const capsByBucket = categories.reduce(
+  const shares = { needs: 0.5, wants: 0.3 }
+  const spendingCategories = categories.filter((category) => category.bucket !== "savings")
+  const capsByBucket = spendingCategories.reduce(
     (totals, category) => {
-      totals[category.bucket] += category.cap
+      if (category.bucket === "needs" || category.bucket === "wants") {
+        totals[category.bucket] += category.cap
+      }
       return totals
     },
-    { needs: 0, wants: 0, savings: 0 },
+    { needs: 0, wants: 0 },
   )
 
   return categories.map((category) => {
+    if (category.bucket === "savings") return category
     const bucketCap = capsByBucket[category.bucket]
-    const share = bucketCap > 0 ? category.cap / bucketCap : 1 / Math.max(1, categories.filter((c) => c.bucket === category.bucket).length)
+    const share =
+      bucketCap > 0
+        ? category.cap / bucketCap
+        : 1 / Math.max(1, spendingCategories.filter((c) => c.bucket === category.bucket).length)
     return {
       ...category,
       cap: Math.round((income * shares[category.bucket] * share) / 1000) * 1000,
@@ -250,7 +293,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const updateBudget = useCallback(
-    (patch: Partial<Pick<BudgetState, "monthlyIncome" | "rolloverMode" | "sweepUnused">>) => {
+    (
+      patch: Partial<Pick<BudgetState, "monthlyIncome" | "savingsTarget" | "rolloverMode" | "sweepUnused">>,
+    ) => {
       setWorkspace((current) => ({
         ...current,
         budget: { ...current.budget, ...patch },
@@ -265,6 +310,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       budget: {
         ...current.budget,
         framework,
+        savingsTarget:
+          framework === "50/30/20"
+            ? Math.round((current.budget.monthlyIncome * 0.2) / 1000) * 1000
+            : current.budget.savingsTarget,
         categories:
           framework === "50/30/20"
             ? rebalance(current.budget.categories, current.budget.monthlyIncome)
@@ -328,6 +377,78 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const addExpense = useCallback((input: ExpenseInput) => {
+    const amount = Math.max(1, Math.round(input.amount))
+    setWorkspace((current) => {
+      if (!current.budget.categories.some((category) => category.id === input.categoryId)) {
+        return current
+      }
+      const expense: Expense = {
+        id: makeId("exp"),
+        categoryId: input.categoryId,
+        amount,
+        note: input.note.trim(),
+        date: new Date().toISOString(),
+      }
+      return {
+        ...current,
+        expenses: [expense, ...current.expenses],
+        budget: {
+          ...current.budget,
+          categories: current.budget.categories.map((category) =>
+            category.id === input.categoryId
+              ? { ...category, spent: category.spent + amount }
+              : category,
+          ),
+        },
+      }
+    })
+  }, [])
+
+  const updateExpense = useCallback((id: string, patch: ExpensePatch) => {
+    setWorkspace((current) => {
+      const existing = current.expenses.find((expense) => expense.id === id)
+      if (!existing) return current
+      const categoryId = patch.categoryId ?? existing.categoryId
+      const amount = Math.max(1, Math.round(patch.amount ?? existing.amount))
+      const note = (patch.note ?? existing.note).trim()
+      return {
+        ...current,
+        expenses: current.expenses.map((expense) =>
+          expense.id === id ? { ...expense, categoryId, amount, note } : expense,
+        ),
+        budget: {
+          ...current.budget,
+          categories: current.budget.categories.map((category) => {
+            let spent = category.spent
+            if (category.id === existing.categoryId) spent -= existing.amount
+            if (category.id === categoryId) spent += amount
+            return { ...category, spent: Math.max(0, spent) }
+          }),
+        },
+      }
+    })
+  }, [])
+
+  const removeExpense = useCallback((id: string) => {
+    setWorkspace((current) => {
+      const existing = current.expenses.find((expense) => expense.id === id)
+      if (!existing) return current
+      return {
+        ...current,
+        expenses: current.expenses.filter((expense) => expense.id !== id),
+        budget: {
+          ...current.budget,
+          categories: current.budget.categories.map((category) =>
+            category.id === existing.categoryId
+              ? { ...category, spent: Math.max(0, category.spent - existing.amount) }
+              : category,
+          ),
+        },
+      }
+    })
+  }, [])
+
   const addToGoal = useCallback((goalId: string, amount: number) => {
     setWorkspace((current) => {
       const goal = current.goals.find((item) => item.id === goalId)
@@ -352,6 +473,105 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const withdrawFromGoal = useCallback((goalId: string, amount: number) => {
+    setWorkspace((current) => {
+      const goal = current.goals.find((item) => item.id === goalId)
+      if (!goal) return current
+      const applied = Math.min(Math.max(0, Math.round(amount)), goal.saved)
+      if (applied <= 0) return current
+      const entry: VaultEntry = {
+        id: makeId("vx"),
+        goalId,
+        amount: applied,
+        date: new Date().toISOString(),
+        source: "withdrawal",
+      }
+      return {
+        ...current,
+        goals: current.goals.map((item) =>
+          item.id === goalId ? { ...item, saved: item.saved - applied } : item,
+        ),
+        vaultLog: [entry, ...current.vaultLog],
+      }
+    })
+  }, [])
+
+  const sweepToSavings = useCallback((amount: number) => {
+    setWorkspace((current) => {
+      let remaining = Math.max(0, Math.round(amount))
+      if (remaining <= 0) return current
+      const entries: VaultEntry[] = []
+      const goals = current.goals.map((goal) => {
+        if (remaining <= 0) return goal
+        const room = Math.max(0, goal.target - goal.saved)
+        const applied = Math.min(room, remaining)
+        if (applied <= 0) return goal
+        remaining -= applied
+        entries.push({
+          id: makeId("vx"),
+          goalId: goal.id,
+          amount: applied,
+          date: new Date().toISOString(),
+          source: "top-up",
+        })
+        return { ...goal, saved: goal.saved + applied }
+      })
+      if (!entries.length) return current
+      return {
+        ...current,
+        goals,
+        vaultLog: [...entries, ...current.vaultLog],
+        lastSweep: new Date().toISOString().slice(0, 7),
+      }
+    })
+  }, [])
+
+  const addGoal = useCallback((input: NewGoal) => {
+    setWorkspace((current) => ({
+      ...current,
+      goals: [
+        ...current.goals,
+        {
+          id: makeId("goal"),
+          name: input.name.trim(),
+          target: Math.max(1, Math.round(input.target)),
+          saved: 0,
+          deadline: input.deadline,
+          icon: input.icon,
+        },
+      ],
+    }))
+  }, [])
+
+  const updateGoal = useCallback((id: string, patch: GoalPatch) => {
+    setWorkspace((current) => ({
+      ...current,
+      goals: current.goals.map((goal) =>
+        goal.id === id
+          ? {
+              ...goal,
+              ...patch,
+              name: patch.name?.trim() || goal.name,
+              target:
+                typeof patch.target === "number" ? Math.max(1, Math.round(patch.target)) : goal.target,
+            }
+          : goal,
+      ),
+    }))
+  }, [])
+
+  const removeGoal = useCallback((id: string) => {
+    setWorkspace((current) => {
+      const goal = current.goals.find((item) => item.id === id)
+      if (!goal || goal.saved > 0) return current
+      return {
+        ...current,
+        goals: current.goals.filter((item) => item.id !== id),
+        vaultLog: current.vaultLog.filter((entry) => entry.goalId !== id),
+      }
+    })
+  }, [])
+
   const updateProfile = useCallback((patch: Partial<Workspace["profile"]>) => {
     setWorkspace((current) => ({
       ...current,
@@ -364,6 +584,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       ...current,
       vault: { ...current.vault, ...patch },
     }))
+  }, [])
+
+  const importWorkspace = useCallback((raw: unknown) => {
+    if (!looksLikeWorkspace(raw)) return false
+    setWorkspace(normalizeWorkspace(raw))
+    return true
   }, [])
 
   const resetWorkspace = useCallback(() => {
@@ -384,9 +610,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       addCategory,
       removeCategory,
       addMember,
+      addExpense,
+      updateExpense,
+      removeExpense,
       addToGoal,
+      withdrawFromGoal,
+      sweepToSavings,
+      addGoal,
+      updateGoal,
+      removeGoal,
       updateProfile,
       updateVault,
+      importWorkspace,
       resetWorkspace,
     }),
     [
@@ -401,9 +636,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       addCategory,
       removeCategory,
       addMember,
+      addExpense,
+      updateExpense,
+      removeExpense,
       addToGoal,
+      withdrawFromGoal,
+      sweepToSavings,
+      addGoal,
+      updateGoal,
+      removeGoal,
       updateProfile,
       updateVault,
+      importWorkspace,
       resetWorkspace,
     ],
   )

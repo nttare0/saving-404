@@ -1,18 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Delete,
-  Laptop,
-  PiggyBank,
-  Plane,
-  Shield,
-  Target,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Delete, PiggyBank } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -26,14 +14,8 @@ import { Label } from "@/components/ui/label"
 import { MoneyInput } from "@/components/common/money-input"
 import { useWorkspace } from "@/store/workspace"
 import { formatCompactMoney, formatMoney, formatNumber } from "@/lib/format"
+import { goalIcon } from "@/lib/goal-icons"
 import { cn } from "@/lib/utils"
-
-const goalIcons: Record<string, LucideIcon> = {
-  shield: Shield,
-  laptop: Laptop,
-  plane: Plane,
-  wallet: Wallet,
-}
 
 const quickAmounts = [1_000, 5_000, 10_000, 25_000]
 const keypadKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "back"]
@@ -211,7 +193,7 @@ export function GoalDialog({
 
                 <div className="space-y-1.5" role="group" aria-label="Savings goal">
                   {workspace.goals.map((item) => {
-                    const Icon = goalIcons[item.icon] ?? Target
+                    const Icon = goalIcon(item.icon)
                     const pct = (item.saved / Math.max(1, item.target)) * 100
                     const done = item.saved >= item.target
                     const selected = item.id === goalId

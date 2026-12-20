@@ -1,18 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import {
-  ArrowRight,
-  CalendarDays,
-  Coins,
-  Laptop,
-  PiggyBank,
-  Plane,
-  Plus,
-  Shield,
-  Target,
-  WalletCards,
-  type LucideIcon,
-} from "lucide-react"
+import { ArrowDownLeft, ArrowRight, CalendarDays, Coins, PiggyBank, Plus, WalletCards } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { StatCard } from "@/components/common/stat-card"
 import { Panel } from "@/components/common/panel"
@@ -30,20 +18,20 @@ import {
   vaultSummary,
 } from "@/lib/analytics"
 import { formatCompactMoney, formatDate, formatMoney, formatPercent } from "@/lib/format"
+import { goalIcon } from "@/lib/goal-icons"
 import { cn } from "@/lib/utils"
 
 type Range = "6m" | "12m"
-
-const goalIcons: Record<string, LucideIcon> = {
-  shield: Shield,
-  laptop: Laptop,
-  plane: Plane,
-}
 
 const sourceMeta = {
   "auto-save": { label: "Auto-save", icon: PiggyBank, tone: "bg-primary/10 text-primary" },
   "round-up": { label: "Round-up", icon: Coins, tone: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
   "top-up": { label: "Deposit", icon: Plus, tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
+  withdrawal: {
+    label: "Withdrawal",
+    icon: ArrowDownLeft,
+    tone: "bg-rose-500/10 text-rose-600 dark:text-rose-300",
+  },
 } as const
 
 function greeting() {
@@ -61,8 +49,13 @@ export function OverviewPage() {
 
   const vault = vaultSummary(workspace)
   const monthSaved = monthToDateSavings(workspace)
-  const budget = budgetTotals(workspace.budget.categories, workspace.budget.monthlyIncome)
-  const budgetPct = (budget.spent / Math.max(1, workspace.budget.monthlyIncome)) * 100
+  const budget = budgetTotals(
+    workspace.budget.categories,
+    workspace.budget.monthlyIncome,
+    workspace.budget.savingsTarget,
+    monthSaved,
+  )
+  const budgetPct = (budget.committed / Math.max(1, workspace.budget.monthlyIncome)) * 100
   const trend = useMemo(() => personalTrend(vault.saved, monthSaved), [vault.saved, monthSaved])
   const chartData = range === "6m" ? trend.slice(-6) : trend
   const activity = useMemo(() => vaultActivity(workspace, 5), [workspace])
@@ -85,12 +78,6 @@ export function OverviewPage() {
       <PageHeader
         eyebrow={formatDate(new Date(), "long")}
         title={`${greeting()}, ${workspace.profile.firstName}`}
-        actions={
-          <Button className="h-10 gap-1.5 rounded-lg sm:h-9" onClick={() => openAdd()}>
-            <Plus className="size-4" />
-            Save money
-          </Button>
-        }
       />
 
       <div className="grid gap-3 md:grid-cols-3">
@@ -115,9 +102,9 @@ export function OverviewPage() {
           label="Budget left"
           value={formatMoney(budget.remaining)}
           icon={WalletCards}
-          delta={`${formatPercent(budgetPct)} used`}
+          delta={`${formatPercent(budgetPct)} committed`}
           deltaTone={budgetPct >= 100 ? "negative" : budgetPct >= 78 ? "neutral" : "positive"}
-          hint={`${formatMoney(budget.spent)} of ${formatMoney(workspace.budget.monthlyIncome)} spent`}
+          hint={`${formatMoney(budget.spent)} spent · ${formatMoney(budget.setAside)} set aside`}
         />
       </div>
 
@@ -183,23 +170,23 @@ export function OverviewPage() {
                 <p className="num mt-1 text-[26px] font-semibold tracking-[-0.035em]">{formatMoney(budget.remaining)}</p>
               </div>
               <span className="num pb-0.5 text-xs font-medium text-muted-foreground">
-                {formatPercent(budgetPct)} used
+                {formatPercent(budgetPct)} committed
               </span>
             </div>
             <ProgressBar
               value={budgetPct}
               tone={budgetPct >= 100 ? "over" : budgetPct >= 78 ? "warn" : "accent"}
               className="mt-3 h-1.5"
-              label="Budget used"
+              label="Income committed to spending and savings"
             />
             <div className="mt-2.5 flex justify-between text-xs text-muted-foreground">
-              <span>{formatMoney(budget.spent)} spent</span>
+              <span>{formatMoney(budget.spent)} spent · {formatMoney(budget.setAside)} saved</span>
               <span className="num">≈ {formatMoney(safeDaily)} / day</span>
             </div>
           </div>
 
           <div className="mt-4 space-y-3">
-            {(["needs", "wants", "savings"] as const).map((bucket) => {
+            {(["needs", "wants"] as const).map((bucket) => {
               const bucketData = workspace.budget.categories.filter((item) => item.bucket === bucket)
               const cap = bucketData.reduce((sum, item) => sum + item.cap, 0)
               const spent = bucketData.reduce((sum, item) => sum + item.spent, 0)
@@ -222,6 +209,21 @@ export function OverviewPage() {
                 </div>
               )
             })}
+            <div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="capitalize text-muted-foreground">savings</span>
+                <span className="num text-foreground">
+                  {formatMoney(budget.setAside)}{" "}
+                  <span className="text-muted-foreground">of {formatMoney(workspace.budget.savingsTarget)}</span>
+                </span>
+              </div>
+              <ProgressBar
+                value={(budget.setAside / Math.max(1, workspace.budget.savingsTarget)) * 100}
+                tone={budget.setAside >= workspace.budget.savingsTarget ? "accent" : "ok"}
+                className="mt-1.5 h-1"
+                label="Savings target progress"
+              />
+            </div>
           </div>
 
           <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted/40 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
@@ -245,7 +247,7 @@ export function OverviewPage() {
         >
           <div className="divide-y divide-border/50">
             {workspace.goals.map((goal) => {
-              const Icon = goalIcons[goal.icon] ?? Target
+              const Icon = goalIcon(goal.icon)
               const pct = (goal.saved / Math.max(1, goal.target)) * 100
               const done = goal.saved >= goal.target
               return (
@@ -309,7 +311,19 @@ export function OverviewPage() {
           </div>
         </Panel>
 
-        <Panel title="Recent deposits" bodyClassName="p-2 sm:p-2.5">
+        <Panel
+          title="Recent activity"
+          action={
+            <Link
+              to="/savings"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              View all
+              <ArrowRight className="size-3.5" />
+            </Link>
+          }
+          bodyClassName="p-2 sm:p-2.5"
+        >
           <div className="divide-y divide-border/50">
             {activity.map((item) => {
               const meta = sourceMeta[item.source]
@@ -325,8 +339,16 @@ export function OverviewPage() {
                       {meta.label} · {formatDate(item.date)}
                     </p>
                   </div>
-                  <span className="num text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                    +{formatMoney(item.amount)}
+                  <span
+                    className={cn(
+                      "num text-sm font-medium",
+                      item.direction === "in"
+                        ? "text-emerald-700 dark:text-emerald-300"
+                        : "text-rose-600 dark:text-rose-300",
+                    )}
+                  >
+                    {item.direction === "in" ? "+" : "−"}
+                    {formatMoney(item.amount)}
                   </span>
                 </div>
               )

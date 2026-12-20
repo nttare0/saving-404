@@ -86,6 +86,7 @@ export type Goal = {
 
 export type BudgetState = {
   monthlyIncome: number
+  savingsTarget: number
   framework: Framework
   rolloverMode: RolloverMode
   sweepUnused: boolean
@@ -103,7 +104,15 @@ export type VaultEntry = {
   goalId: string
   amount: number
   date: string
-  source: "top-up" | "auto-save" | "round-up"
+  source: "top-up" | "auto-save" | "round-up" | "withdrawal"
+}
+
+export type Expense = {
+  id: string
+  categoryId: string
+  amount: number
+  note: string
+  date: string
 }
 
 export type Workspace = {
@@ -123,6 +132,8 @@ export type Workspace = {
   goals: Goal[]
   vault: VaultSettings
   vaultLog: VaultEntry[]
+  expenses: Expense[]
+  lastSweep?: string
 }
 
 export const TODAY = new Date()
@@ -416,6 +427,7 @@ const loans: Loan[] = [
 
 const budget: BudgetState = {
   monthlyIncome: 1_650_000,
+  savingsTarget: 330_000,
   framework: "50/30/20",
   rolloverMode: "rollover",
   sweepUnused: true,
@@ -428,8 +440,6 @@ const budget: BudgetState = {
     { id: "shopping", name: "Shopping", bucket: "wants", cap: 160_000, spent: 139_000, icon: "shirt" },
     { id: "entertainment", name: "Entertainment", bucket: "wants", cap: 100_000, spent: 41_000, icon: "sparkles" },
     { id: "misc", name: "Data & misc", bucket: "wants", cap: 150_000, spent: 96_000, icon: "smartphone" },
-    { id: "vault-saving", name: "Savings deposits", bucket: "savings", cap: 280_000, spent: 280_000, icon: "piggy-bank" },
-    { id: "emergency", name: "Emergency fund", bucket: "savings", cap: 50_000, spent: 30_000, icon: "shield" },
   ],
 }
 
@@ -437,6 +447,14 @@ const goals: Goal[] = [
   { id: "emergency", name: "Emergency fund", target: 2_000_000, saved: 1_250_000, deadline: iso(addMonths(TODAY, 4)), icon: "shield" },
   { id: "laptop", name: "New laptop", target: 1_200_000, saved: 430_000, deadline: iso(addMonths(TODAY, 6)), icon: "laptop" },
   { id: "trip", name: "Nairobi trip", target: 800_000, saved: 180_000, deadline: iso(addMonths(TODAY, 9)), icon: "plane" },
+]
+
+const expenses: Expense[] = [
+  { id: "ex-01", categoryId: "groceries", amount: 38_500, note: "Kimironko market", date: iso(addDays(TODAY, -1)) },
+  { id: "ex-02", categoryId: "transport", amount: 12_000, note: "Fuel", date: iso(addDays(TODAY, -2)) },
+  { id: "ex-03", categoryId: "dining", amount: 18_500, note: "Lunch with the team", date: iso(addDays(TODAY, -4)) },
+  { id: "ex-04", categoryId: "utilities", amount: 45_000, note: "Water bill", date: iso(addDays(TODAY, -7)) },
+  { id: "ex-05", categoryId: "shopping", amount: 32_000, note: "Shoes", date: iso(addDays(TODAY, -9)) },
 ]
 
 const vaultLog: VaultEntry[] = [
@@ -469,6 +487,7 @@ export const seedWorkspace: Workspace = {
     roundUp: true,
   },
   vaultLog,
+  expenses,
 }
 
 export function loanInterest(loan: Pick<Loan, "principal" | "ratePct" | "termMonths">) {
