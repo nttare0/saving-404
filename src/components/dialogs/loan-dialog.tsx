@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { HandCoins } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -35,9 +36,10 @@ export function LoanDialog({
   defaultMemberId?: string
 }) {
   const { workspace, addLoan } = useWorkspace()
-  const [memberId, setMemberId] = useState(defaultMemberId ?? workspace.members[1]?.id ?? "")
+  const firstCircleId = defaultCircleId ?? workspace.circles[0]?.id ?? ""
+  const [circleId, setCircleId] = useState(firstCircleId)
+  const [memberId, setMemberId] = useState(defaultMemberId ?? "")
   const [borrowerName, setBorrowerName] = useState("")
-  const [circleId, setCircleId] = useState(defaultCircleId ?? "personal")
   const [principal, setPrincipal] = useState<number | "">("")
   const [ratePct, setRatePct] = useState(10)
   const [termMonths, setTermMonths] = useState(3)
@@ -45,22 +47,39 @@ export function LoanDialog({
 
   useEffect(() => {
     if (!open) return
-    const member = workspace.members.find((item) => item.id === (defaultMemberId ?? workspace.members[1]?.id))
-    setMemberId(member?.id ?? workspace.members[0]?.id ?? "")
+    const nextCircleId = defaultCircleId ?? workspace.circles[0]?.id ?? ""
+    const nextCircle = workspace.circles.find((item) => item.id === nextCircleId)
+    const memberPool = workspace.members.filter((item) => nextCircle?.memberIds.includes(item.id))
+    const member =
+      memberPool.find((item) => item.id === defaultMemberId) ?? memberPool[0] ?? null
+    setCircleId(nextCircleId)
+    setMemberId(member?.id ?? "")
     setBorrowerName(member?.name ?? "")
-    setCircleId(defaultCircleId ?? "personal")
     setPrincipal("")
     setRatePct(10)
     setTermMonths(3)
     setPurpose("")
-  }, [open, defaultCircleId, defaultMemberId, workspace.members])
+  }, [open, defaultCircleId, defaultMemberId, workspace.members, workspace.circles])
 
+  const selectedCircle = workspace.circles.find((item) => item.id === circleId)
+  const circleMembers = workspace.members.filter((item) =>
+    selectedCircle?.memberIds.includes(item.id),
+  )
   const amount = typeof principal === "number" ? principal : 0
   const interest = Math.round(amount * (ratePct / 100) * (termMonths / 12))
   const total = amount + interest
   const dueDate = new Date()
   dueDate.setMonth(dueDate.getMonth() + termMonths)
-  const canSubmit = amount > 0 && borrowerName.trim().length > 1
+  const canSubmit =
+    amount > 0 && borrowerName.trim().length > 1 && Boolean(selectedCircle)
+
+  function changeCircle(value: string) {
+    setCircleId(value)
+    const circle = workspace.circles.find((item) => item.id === value)
+    const member = workspace.members.find((item) => circle?.memberIds.includes(item.id))
+    setMemberId(member?.id ?? "")
+    setBorrowerName(member?.name ?? "")
+  }
 
   function changeMember(value: string) {
     setMemberId(value)
@@ -74,7 +93,7 @@ export function LoanDialog({
     addLoan({
       borrowerName: borrowerName.trim(),
       memberId: memberId || undefined,
-      circleId: circleId === "personal" ? undefined : circleId,
+      circleId,
       principal: amount,
       ratePct,
       termMonths,
@@ -98,11 +117,25 @@ export function LoanDialog({
               Record a loan
             </DialogTitle>
             <DialogDescription>
-              Simple interest is calculated upfront so everyone knows what comes back.
+              Loans come out of a circle, never your personal savings. Simple interest is calculated upfront.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 px-5 py-5">
+            {workspace.circles.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border/80 px-4 py-8 text-center">
+                <p className="text-sm font-medium">Start a circle first</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Group loans need a circle to lend from. Your personal savings are never used.
+                </p>
+                <Button asChild variant="outline" className="mt-3 h-9">
+                  <Link to="/circles" onClick={() => onOpenChange(false)}>
+                    Go to circles
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="loan-member">Member</Label>
@@ -111,8 +144,8 @@ export function LoanDialog({
                     <SelectValue placeholder="Choose a member" />
                   </SelectTrigger>
                   <SelectContent>
-                    {workspace.members.map((member) => (
-                      <SelectItem key={member.id} value={member.id}>
+                    {circleMembers.map((member) => (
+                      <SelectItem key={member.id} value={member.id} textValue={member.name}>
                         {member.name}
                       </SelectItem>
                     ))}
@@ -121,14 +154,13 @@ export function LoanDialog({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="loan-circle">Lent from</Label>
-                <Select value={circleId} onValueChange={setCircleId}>
+                <Select value={circleId} onValueChange={changeCircle}>
                   <SelectTrigger id="loan-circle" className="h-10">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="personal">Personal savings</SelectItem>
                     {workspace.circles.map((circle) => (
-                      <SelectItem key={circle.id} value={circle.id}>
+                      <SelectItem key={circle.id} value={circle.id} textValue={circle.name}>
                         {circle.name}
                       </SelectItem>
                     ))}
@@ -171,7 +203,7 @@ export function LoanDialog({
                     onChange={(event) => setRatePct(Number(event.target.value))}
                     className="num h-10 pr-8"
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     %/yr
                   </span>
                 </div>
@@ -184,7 +216,11 @@ export function LoanDialog({
                   </SelectTrigger>
                   <SelectContent>
                     {[1, 2, 3, 4, 6, 12].map((months) => (
-                      <SelectItem key={months} value={String(months)}>
+                      <SelectItem
+                        key={months}
+                        value={String(months)}
+                        textValue={`${months} ${months === 1 ? "month" : "months"}`}
+                      >
                         {months} {months === 1 ? "month" : "months"}
                       </SelectItem>
                     ))}
@@ -205,28 +241,38 @@ export function LoanDialog({
             </div>
 
             <div className="space-y-2.5 rounded-xl border border-primary/15 bg-primary/[0.04] p-3.5">
-              <div className="flex items-center justify-between text-[12px] text-muted-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Simple interest</span>
                 <span className="num font-medium text-foreground">{formatMoney(interest)}</span>
               </div>
-              <div className="flex items-center justify-between text-[12px] text-muted-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Total to be returned</span>
                 <span className="num text-[15px] font-semibold text-foreground">{formatMoney(total)}</span>
               </div>
-              <div className="flex items-center justify-between border-t border-primary/10 pt-2.5 text-[11.5px] text-muted-foreground">
+              <div className="flex items-center justify-between border-t border-primary/10 pt-2.5 text-xs text-muted-foreground">
                 <span>Due {formatDate(dueDate, "long")}</span>
                 <span className="num">≈ {formatMoney(total / termMonths)} / month</span>
               </div>
             </div>
+              </>
+            )}
           </div>
 
           <DialogFooter className="border-t border-border/60 px-5 py-4">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!canSubmit}>
-              Record loan
-            </Button>
+            {workspace.circles.length > 0 ? (
+              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+            ) : null}
+            {workspace.circles.length > 0 ? (
+              <Button type="submit" disabled={!canSubmit}>
+                Record loan
+              </Button>
+            ) : (
+              <Button type="button" onClick={() => onOpenChange(false)}>
+                Close
+              </Button>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

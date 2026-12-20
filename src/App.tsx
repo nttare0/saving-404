@@ -7,6 +7,7 @@ import { OverviewPage } from "@/pages/overview"
 import { CirclesPage } from "@/pages/circles"
 import { CircleDetailPage } from "@/pages/circle-detail"
 import { LoansPage } from "@/pages/loans"
+import { GroupPage } from "@/pages/group"
 import { BudgetPage } from "@/pages/budget"
 import { VaultPage } from "@/pages/vault"
 import { SettingsPage } from "@/pages/settings"
@@ -22,12 +23,14 @@ export function AppRoutes() {
           <Route index element={<OverviewPage />} />
           {GROUP_SAVING_ENABLED ? (
             <>
+              <Route path="group" element={<GroupPage />} />
               <Route path="circles" element={<CirclesPage />} />
               <Route path="circles/:circleId" element={<CircleDetailPage />} />
               <Route path="loans" element={<LoansPage />} />
             </>
           ) : (
             <>
+              <Route path="group" element={<Navigate to="/" replace />} />
               <Route path="circles" element={<Navigate to="/" replace />} />
               <Route path="circles/:circleId" element={<Navigate to="/" replace />} />
               <Route path="loans" element={<Navigate to="/" replace />} />

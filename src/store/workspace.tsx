@@ -90,7 +90,7 @@ type WorkspaceContextValue = {
   updateCategory: (id: string, patch: Partial<Omit<BudgetCategory, "id">>) => void
   addCategory: (input: NewCategory) => void
   removeCategory: (id: string) => void
-  addMember: (input: Omit<Member, "id" | "tone"> & { tone?: Member["tone"] }) => void
+  addMember: (input: Omit<Member, "id" | "tone"> & { tone?: Member["tone"] }) => string
   addExpense: (input: ExpenseInput) => void
   updateExpense: (id: string, patch: ExpensePatch) => void
   removeExpense: (id: string) => void
@@ -272,8 +272,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         purpose: input.purpose,
         cadence: input.cadence,
         contribution: Math.max(0, Math.round(input.contribution)),
-        memberIds: input.memberIds.length ? input.memberIds : [current.members[0]?.id ?? "amara"],
-        adminId: "amara",
+        memberIds: input.memberIds,
+        adminId: input.memberIds[0] ?? "",
         color: ["violet", "blue", "emerald", "amber"][current.circles.length % 4],
         startedAt: now.toISOString(),
         cycles: [
@@ -284,12 +284,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           },
         ],
         nextPayout: {
-          memberId: input.memberIds[0] ?? "amara",
+          memberId: input.memberIds[0] ?? "",
           date: new Date(now.getFullYear(), now.getMonth() + 1, 5).toISOString(),
           amount: Math.round(input.contribution * input.memberIds.length),
         },
         meeting: input.cadence === "weekly" ? "Every Sunday · 16:00" : "First Saturday · 10:00",
-        status: "forming",
+        status: "active",
       }
       return { ...current, circles: [...current.circles, circle] }
     })
@@ -368,8 +368,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const addMember = useCallback((input: Omit<Member, "id" | "tone"> & { tone?: Member["tone"] }) => {
+    const id = makeId("member")
     setWorkspace((current) => {
-      const id = makeId("member")
       const member: Member = {
         id,
         name: input.name,
@@ -378,6 +378,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       }
       return { ...current, members: [...current.members, member] }
     })
+    return id
   }, [])
 
   const addExpense = useCallback((input: ExpenseInput) => {

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "@/components/theme-provider"
 import { useWorkspace } from "@/store/workspace"
+import { GROUP_SAVING_ENABLED } from "@/lib/features"
 import {
   loadNotificationPrefs,
   notificationOptions,
@@ -265,6 +266,12 @@ export function SettingsPage() {
                   {workspace.goals.length} goals · {workspace.budget.categories.length} categories ·{" "}
                   {workspace.vaultLog.length} savings entries · {workspace.expenses.length} expenses
                 </p>
+                {GROUP_SAVING_ENABLED ? (
+                  <p className="num mt-1 text-xs text-muted-foreground">
+                    {workspace.circles.length} circles · {workspace.members.length} members ·{" "}
+                    {workspace.loans.filter((loan) => Boolean(loan.circleId)).length} group loans
+                  </p>
+                ) : null}
               </div>
 
               <Button variant="outline" className="h-10 w-full justify-start gap-2 rounded-lg" onClick={exportData}>
@@ -312,7 +319,7 @@ export function SettingsPage() {
             </div>
           </Panel>
 
-          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.5 · Kigali, Rwanda</p>
+          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.6 · Kigali, Rwanda</p>
         </div>
       </div>
     </div>

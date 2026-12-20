@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { Plus, UsersRound } from "lucide-react"
+import { Plus, UserPlus, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -33,20 +33,24 @@ export function CircleDialog({
   open: boolean
   onOpenChange: (show: boolean) => void
 }) {
-  const { workspace, addCircle } = useWorkspace()
+  const { workspace, addCircle, addMember } = useWorkspace()
   const [name, setName] = useState("")
   const [purpose, setPurpose] = useState("")
-  const [contribution, setContribution] = useState<number | "">(50_000)
+  const [contribution, setContribution] = useState<number | "">("")
   const [cadence, setCadence] = useState<"monthly" | "weekly">("monthly")
-  const [memberIds, setMemberIds] = useState<string[]>(["amara"])
+  const [memberIds, setMemberIds] = useState<string[]>([])
+  const [newName, setNewName] = useState("")
+  const [newPhone, setNewPhone] = useState("")
 
   useEffect(() => {
     if (!open) return
     setName("")
     setPurpose("")
-    setContribution(50_000)
+    setContribution("")
     setCadence("monthly")
-    setMemberIds(["amara"])
+    setMemberIds([])
+    setNewName("")
+    setNewPhone("")
   }, [open])
 
   const amount = typeof contribution === "number" ? contribution : 0
@@ -57,6 +61,16 @@ export function CircleDialog({
     setMemberIds((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     )
+  }
+
+  function addNewMember() {
+    const trimmed = newName.trim()
+    if (trimmed.length < 2) return
+    const id = addMember({ name: trimmed, phone: newPhone.trim() })
+    setMemberIds((current) => (current.includes(id) ? current : [...current, id]))
+    setNewName("")
+    setNewPhone("")
+    toast.success("Member added", { description: `${trimmed} can now be added to a circle.` })
   }
 
   function submit(event: React.FormEvent) {
@@ -87,7 +101,7 @@ export function CircleDialog({
               Start a savings circle
             </DialogTitle>
             <DialogDescription>
-              Set the contribution, invite your people, and let the ledger do the rest.
+              Group saving is kept apart from your personal goals and budget.
             </DialogDescription>
           </DialogHeader>
 
@@ -100,7 +114,6 @@ export function CircleDialog({
                 onChange={(event) => setName(event.target.value)}
                 placeholder="e.g. Kigali Weekend Circle"
                 className="h-10"
-                autoFocus
               />
             </div>
 
@@ -132,42 +145,86 @@ export function CircleDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
+                    <SelectItem value="monthly" textValue="Monthly">
+                      Monthly
+                    </SelectItem>
+                    <SelectItem value="weekly" textValue="Weekly">
+                      Weekly
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <Label>Members</Label>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {memberIds.length} selected · pot of {formatMoney(pot)}
                 </span>
               </div>
-              <div className="grid max-h-[188px] gap-1 overflow-y-auto rounded-xl border border-border/70 p-1.5">
-                {workspace.members.map((member) => {
-                  const checked = memberIds.includes(member.id)
-                  return (
-                    <label
-                      key={member.id}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[12.5px] transition-colors hover:bg-muted/60"
-                    >
-                      <Checkbox checked={checked} onCheckedChange={() => toggleMember(member.id)} />
-                      <MemberAvatar name={member.name} tone={member.tone} size="xs" />
-                      <span className="truncate">{member.name}</span>
-                      {member.id === "amara" ? (
-                        <span className="ml-auto rounded-full bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-medium text-primary">
-                          You
-                        </span>
-                      ) : null}
-                    </label>
-                  )
-                })}
+
+              {workspace.members.length ? (
+                <div className="grid max-h-[176px] gap-1 overflow-y-auto rounded-xl border border-border/70 p-1.5">
+                  {workspace.members.map((member) => {
+                    const checked = memberIds.includes(member.id)
+                    return (
+                      <label
+                        key={member.id}
+                        className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted/60"
+                      >
+                        <Checkbox checked={checked} onCheckedChange={() => toggleMember(member.id)} />
+                        <MemberAvatar name={member.name} tone={member.tone} size="xs" />
+                        <span className="truncate">{member.name}</span>
+                        {member.phone ? (
+                          <span className="ml-auto hidden text-xs text-muted-foreground sm:block">
+                            {member.phone}
+                          </span>
+                        ) : null}
+                      </label>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="rounded-xl border border-dashed border-border/80 px-3 py-3 text-sm text-muted-foreground">
+                  No people yet. Add the first member below.
+                </p>
+              )}
+
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <UserPlus className="size-3.5" />
+                  Add a person
+                </div>
+                <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                  <Input
+                    value={newName}
+                    onChange={(event) => setNewName(event.target.value)}
+                    placeholder="Name"
+                    className="h-9"
+                    aria-label="New member name"
+                  />
+                  <Input
+                    value={newPhone}
+                    onChange={(event) => setNewPhone(event.target.value)}
+                    placeholder="Phone (optional)"
+                    className="h-9"
+                    aria-label="New member phone"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-9"
+                    onClick={addNewMember}
+                    disabled={newName.trim().length < 2}
+                  >
+                    Add
+                  </Button>
+                </div>
               </div>
+
               {memberIds.length <= 1 ? (
-                <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                <p className="text-xs text-amber-700 dark:text-amber-300">
                   Choose at least two members to start a circle.
                 </p>
               ) : null}
