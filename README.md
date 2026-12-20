@@ -43,7 +43,9 @@ goal, deposit, expense, member, circle, loan, and budget figure is entered by yo
 ### Account and settings
 - Email and password sign-in, account creation, and password reset.
 - Each account reads and writes only its own workspace, enforced by row-level security.
-- Profile name, phone, and email.
+- A generated profile picture that is unique to each account.
+- A required name step after the first sign-in, prefilled from the account email.
+- Profile name, contact email, and phone.
 - Light, dark, or system theme.
 - Reminder preferences, surfaced as alerts in the bell menu.
 - Cloud sync status, retry after a failed save, and sign out.
@@ -99,7 +101,7 @@ npm run preview
 ```text
 src/
   components/
-    auth/        Auth provider, gate, and loading screen
+    auth/        Auth provider, gate, profile setup, and loading screen
     charts/      Vendored Bklit charts and app wrappers
     common/      Panels, stat cards, progress, avatars, money input
     dialogs/     Goal, category, expense, circle, contribution, loan, repayment
@@ -135,6 +137,11 @@ Without these variables the app keeps working in local-only mode, with no sign-i
 and data in `localStorage`. With them, a first sign-in uploads the existing local workspace
 once, then the cloud copy becomes the source of truth. A per-user cache keeps the last
 workspace available if the network is down; failed saves show a banner with a retry action.
+
+A signed-in account cannot enter the app until it has a profile name. The name field is
+prefilled from the email local part (`jane.doe@example.com` becomes `Jane Doe`), so accepting
+the suggestion is enough. The generated profile picture is derived from the account id and
+stays the same when the name changes.
 
 Configure the Supabase Auth **Site URL** and **Redirect URLs** for the deployed domain and
 `http://localhost:5173`, including `/reset-password`. Email confirmation is on by default,

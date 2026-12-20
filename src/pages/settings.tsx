@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
   Check,
-  Cloud,
   CloudOff,
   Download,
   Loader2,
@@ -16,7 +15,7 @@ import {
 } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { Panel } from "@/components/common/panel"
-import { MemberAvatar } from "@/components/common/member-avatar"
+import { ProfileAvatar, profileAvatarSeed } from "@/components/common/profile-avatar"
 import { StatusBadge } from "@/components/common/status-badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -65,6 +64,7 @@ const themeOptions = [
 export function SettingsPage() {
   const { workspace, cloud, retryCloudSync, updateProfile, resetWorkspace, importWorkspace } = useWorkspace()
   const { configured, user, signOut } = useAuth()
+  const avatarSeed = profileAvatarSeed(user?.id, user?.email, workspace.profile.name)
   const { theme, resolvedTheme, setTheme } = useTheme()
   const [name, setName] = useState(workspace.profile.name)
   const [email, setEmail] = useState(workspace.profile.email)
@@ -167,7 +167,7 @@ export function SettingsPage() {
         <div className="space-y-4">
           <Panel
             title="Profile"
-            description="Your name and contact details."
+            description="Your name, contact details, and generated profile picture."
             action={
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <ShieldCheck className="size-3.5" />
@@ -177,7 +177,12 @@ export function SettingsPage() {
           >
             <form onSubmit={saveProfile} className="space-y-4">
               <div className="flex items-center gap-3">
-                <MemberAvatar name={name || workspace.profile.name} tone="violet" size="lg" />
+                <ProfileAvatar
+                  seed={avatarSeed}
+                  name={name || workspace.profile.name}
+                  size="xl"
+                  className="size-14"
+                />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{name || "Your name"}</p>
                   <p className="truncate text-xs text-muted-foreground">
@@ -298,9 +303,7 @@ export function SettingsPage() {
             <Panel title="Account" description="Your workspace follows this account across devices.">
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Cloud className="size-4" />
-                  </span>
+                  <ProfileAvatar seed={avatarSeed} name={workspace.profile.name} size="md" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{user?.email ?? "No account"}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">Email and password</p>
@@ -419,7 +422,7 @@ export function SettingsPage() {
             </div>
           </Panel>
 
-          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.8 · Kigali, Rwanda</p>
+          <p className="px-1 text-xs text-muted-foreground">Saving 404 · v0.9 · Kigali, Rwanda</p>
         </div>
       </div>
     </div>

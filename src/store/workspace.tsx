@@ -25,6 +25,7 @@ import {
   emptyWorkspace,
 } from "@/lib/data"
 import { AuthLoading } from "@/components/auth/auth-loading"
+import { ProfileSetup } from "@/components/auth/profile-setup"
 import { useAuth } from "@/components/auth/auth-provider"
 import { supabase } from "@/lib/supabase"
 
@@ -913,6 +914,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   if (userId && cloud.status === "loading") {
     return <AuthLoading label="Opening your workspace…" />
+  }
+
+  if (userId && workspace.profile.name.trim().length < 2) {
+    return (
+      <WorkspaceContext.Provider value={value}>
+        <ProfileSetup email={user?.email ?? ""} userId={userId} />
+      </WorkspaceContext.Provider>
+    )
   }
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
