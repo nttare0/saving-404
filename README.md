@@ -37,12 +37,16 @@ goal, deposit, expense, member, circle, loan, and budget figure is entered by yo
   **Create & add another** to set up several circles in one pass.
 - Member ledgers with paid-to-date, arrears, and rotating payout order.
 - Group loans with simple interest, due dates, and recorded repayments.
+- Share a circle with a short join code or an invite link. Any signed-in account can join
+  without owner approval; joining adds that circle's shared ledger, never your personal data.
+- Member counts, ledger edits, and join codes refresh while the app is open, and offline
+  edits are queued on the device until the server is reachable again.
 - Empty-first: no sample circles, members, or loans. Group money never appears in your
   personal savings total or budget.
 
 ### Account and settings
 - Email and password sign-in, account creation, and password reset.
-- Each account reads and writes only its own workspace, enforced by row-level security.
+- Personal goals, budget, and expenses are readable only by their account, enforced by row-level security.
 - A generated profile picture that is unique to each account.
 - A required name step after the first sign-in, prefilled from the account email.
 - Profile name, contact email, and phone.
@@ -137,6 +141,12 @@ Without these variables the app keeps working in local-only mode, with no sign-i
 and data in `localStorage`. With them, a first sign-in uploads the existing local workspace
 once, then the cloud copy becomes the source of truth. A per-user cache keeps the last
 workspace available if the network is down; failed saves show a banner with a retry action.
+
+Group sharing lives in `public.groups` (the circle ledger and join code) and
+`public.group_members` (who can open it). Only members can read a group row, and only
+members can call `update_group_data`; join, list, and save go through security-definer
+RPCs so a joiner never needs direct table access. The invite link is
+`https://your-domain/join/<code>`.
 
 A signed-in account cannot enter the app until it has a profile name. The name field is
 prefilled from the email local part (`jane.doe@example.com` becomes `Jane Doe`), so accepting

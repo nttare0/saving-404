@@ -10,6 +10,7 @@ import { CirclesPage } from "@/pages/circles"
 import { CircleDetailPage } from "@/pages/circle-detail"
 import { LoansPage } from "@/pages/loans"
 import { GroupPage } from "@/pages/group"
+import { JoinGroupPage } from "@/pages/join-group"
 import { BudgetPage } from "@/pages/budget"
 import { VaultPage } from "@/pages/vault"
 import { SettingsPage } from "@/pages/settings"
@@ -28,6 +29,7 @@ export function AppRoutes() {
               <Route path="group" element={<GroupPage />} />
               <Route path="circles" element={<CirclesPage />} />
               <Route path="circles/:circleId" element={<CircleDetailPage />} />
+              <Route path="join/:code" element={<JoinGroupPage />} />
               <Route path="loans" element={<LoansPage />} />
             </>
           ) : (
@@ -35,6 +37,7 @@ export function AppRoutes() {
               <Route path="group" element={<Navigate to="/" replace />} />
               <Route path="circles" element={<Navigate to="/" replace />} />
               <Route path="circles/:circleId" element={<Navigate to="/" replace />} />
+              <Route path="join/:code" element={<Navigate to="/" replace />} />
               <Route path="loans" element={<Navigate to="/" replace />} />
             </>
           )}

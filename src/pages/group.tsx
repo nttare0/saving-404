@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { ArrowRight, HandCoins, PiggyBank, Plus, UsersRound } from "lucide-react"
+import { ArrowRight, HandCoins, KeyRound, PiggyBank, Plus, UsersRound } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { Panel } from "@/components/common/panel"
 import { StatCard } from "@/components/common/stat-card"
@@ -10,6 +10,7 @@ import { LoanStatusBadge } from "@/components/common/status-badge"
 import { AvatarStack } from "@/components/common/member-avatar"
 import { Button } from "@/components/ui/button"
 import { CircleDialog } from "@/components/dialogs/circle-dialog"
+import { JoinGroupDialog } from "@/components/dialogs/join-group-dialog"
 import { useWorkspace } from "@/store/workspace"
 import { loanRows, workspaceTotals } from "@/lib/analytics"
 import { formatDate, formatMoney } from "@/lib/format"
@@ -17,6 +18,7 @@ import { formatDate, formatMoney } from "@/lib/format"
 export function GroupPage() {
   const { workspace } = useWorkspace()
   const [circleOpen, setCircleOpen] = useState(false)
+  const [joinOpen, setJoinOpen] = useState(false)
 
   const data = useMemo(() => {
     const totals = workspaceTotals(workspace)
@@ -38,10 +40,20 @@ export function GroupPage() {
         title="Group saving"
         description="Circles, contributions, payouts and group loans. Kept separate from your personal goals and budget."
         actions={
-          <Button className="h-9 gap-1.5 rounded-lg" onClick={() => setCircleOpen(true)}>
-            <Plus className="size-4" />
-            New circle
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              className="h-9 gap-1.5 rounded-lg"
+              onClick={() => setJoinOpen(true)}
+            >
+              <KeyRound className="size-4" />
+              Join a group
+            </Button>
+            <Button className="h-9 gap-1.5 rounded-lg" onClick={() => setCircleOpen(true)}>
+              <Plus className="size-4" />
+              New circle
+            </Button>
+          </>
         }
       />
 
@@ -93,10 +105,16 @@ export function GroupPage() {
               <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
                 Start a circle with people you trust, set the contribution, and track every payout here.
               </p>
-              <Button className="mt-3 h-9" onClick={() => setCircleOpen(true)}>
-                <Plus className="size-4" />
-                Start a circle
-              </Button>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                <Button className="h-9" onClick={() => setCircleOpen(true)}>
+                  <Plus className="size-4" />
+                  Start a circle
+                </Button>
+                <Button variant="outline" className="h-9 gap-1.5" onClick={() => setJoinOpen(true)}>
+                  <KeyRound className="size-4" />
+                  Join with a code
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="space-y-2">
@@ -232,6 +250,7 @@ export function GroupPage() {
       </div>
 
       <CircleDialog open={circleOpen} onOpenChange={setCircleOpen} />
+      <JoinGroupDialog open={joinOpen} onOpenChange={setJoinOpen} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { ArrowRight, CalendarDays, Plus, UsersRound } from "lucide-react"
+import { ArrowRight, CalendarDays, KeyRound, Link2, Plus, UsersRound } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
 import { Panel } from "@/components/common/panel"
 import { StatCard } from "@/components/common/stat-card"
@@ -10,6 +10,7 @@ import { CircleMark } from "@/components/common/circle-mark"
 import { StatusBadge } from "@/components/common/status-badge"
 import { Button } from "@/components/ui/button"
 import { CircleDialog } from "@/components/dialogs/circle-dialog"
+import { JoinGroupDialog } from "@/components/dialogs/join-group-dialog"
 import { useWorkspace } from "@/store/workspace"
 import { workspaceTotals } from "@/lib/analytics"
 import { formatDate, formatMoney } from "@/lib/format"
@@ -17,6 +18,7 @@ import { formatDate, formatMoney } from "@/lib/format"
 export function CirclesPage() {
   const { workspace } = useWorkspace()
   const [open, setOpen] = useState(false)
+  const [joinOpen, setJoinOpen] = useState(false)
   const totals = useMemo(() => workspaceTotals(workspace), [workspace])
   const circles = totals.loadedCircles
   const uniqueMembers = new Set(workspace.circles.flatMap((circle) => circle.memberIds)).size
@@ -31,10 +33,20 @@ export function CirclesPage() {
         title="Circles"
         description="Shared pots with clear contribution rules, member balances, loans and rotating payouts."
         actions={
-          <Button className="h-9 gap-1.5 rounded-lg" onClick={() => setOpen(true)}>
-            <Plus className="size-4" />
-            New circle
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              className="h-9 gap-1.5 rounded-lg"
+              onClick={() => setJoinOpen(true)}
+            >
+              <KeyRound className="size-4" />
+              Join a group
+            </Button>
+            <Button className="h-9 gap-1.5 rounded-lg" onClick={() => setOpen(true)}>
+              <Plus className="size-4" />
+              New circle
+            </Button>
+          </>
         }
       />
 
@@ -68,13 +80,19 @@ export function CirclesPage() {
           <CircleMark className="mx-auto size-11" />
           <h2 className="mt-3 text-[15px] font-semibold">No circles yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Start a circle with people you trust. Add members, set a contribution, and every payout stays on
-            its own ledger — separate from your personal savings.
+            Start a circle with people you trust, or join one someone shared with you. Every payout stays
+            on its own ledger — separate from your personal savings.
           </p>
-          <Button className="mt-4 h-9" onClick={() => setOpen(true)}>
-            <Plus className="size-4" />
-            Start a circle
-          </Button>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Button className="h-9" onClick={() => setOpen(true)}>
+              <Plus className="size-4" />
+              Start a circle
+            </Button>
+            <Button variant="outline" className="h-9 gap-1.5" onClick={() => setJoinOpen(true)}>
+              <KeyRound className="size-4" />
+              Join with a code
+            </Button>
+          </div>
         </section>
       ) : (
         <div aria-live="polite" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -94,6 +112,12 @@ export function CirclesPage() {
                       <StatusBadge tone={circle.status === "active" ? "accent" : "neutral"}>
                         {circle.status === "active" ? "Active" : "Forming"}
                       </StatusBadge>
+                      {circle.sharedGroupId ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                          <Link2 className="size-3" />
+                          Shared
+                        </span>
+                      ) : null}
                     </div>
                     <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                       {circle.purpose}
@@ -224,6 +248,7 @@ export function CirclesPage() {
       </div>
 
       <CircleDialog open={open} onOpenChange={setOpen} />
+      <JoinGroupDialog open={joinOpen} onOpenChange={setJoinOpen} />
     </div>
   )
 }

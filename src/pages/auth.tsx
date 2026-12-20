@@ -33,7 +33,7 @@ const highlights = [
   {
     icon: ShieldCheck,
     title: "Private to you",
-    detail: "Each account can only read its own workspace.",
+    detail: "Your personal goals, budget and expenses stay private.",
   },
 ]
 

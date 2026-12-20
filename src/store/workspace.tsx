@@ -28,9 +28,22 @@ import { AuthLoading } from "@/components/auth/auth-loading"
 import { ProfileSetup } from "@/components/auth/profile-setup"
 import { useAuth } from "@/components/auth/auth-provider"
 import { supabase } from "@/lib/supabase"
+import {
+  buildGroupBundle,
+  bundleFromSharedGroup,
+  createSharedGroup,
+  groupBundleSignature,
+  isGroupBundle,
+  joinSharedGroupByCode,
+  listSharedGroups,
+  mergeGroupBundle,
+  saveSharedGroupData,
+  type GroupBundle,
+} from "@/lib/shared-groups"
 
 const STORAGE_KEY = "saving-404:workspace:v3"
 const USER_CACHE_PREFIX = "saving-404:workspace:v4:"
+const GROUP_PENDING_PREFIX = "saving-404:group-pending:v1:"
 const OLD_STORAGE_KEYS = ["saving-404:workspace:v2", "saving-404:workspace:v1"]
 
 export type CloudStatus = "local" | "loading" | "saving" | "synced" | "error"
@@ -90,10 +103,16 @@ type ExpenseInput = {
 
 type ExpensePatch = Partial<ExpenseInput>
 
+export type JoinGroupResult = { error: string | null; circleId?: string }
+export type ShareCircleResult = { error: string | null; code?: string }
+
 type WorkspaceContextValue = {
   workspace: Workspace
   cloud: CloudSyncState
   retryCloudSync: () => void
+  joinGroup: (code: string) => Promise<JoinGroupResult>
+  shareCircle: (circleId: string) => Promise<ShareCircleResult>
+  refreshGroups: () => Promise<string | null>
   addContribution: (input: NewContribution) => void
   addLoan: (input: NewLoan) => void
   recordRepayment: (loanId: string, amount: number) => void
@@ -225,6 +244,37 @@ function writeUserCache(userId: string, workspace: Workspace, pending: boolean) 
   }
 }
 
+function readPendingGroups(userId: string): Record<string, GroupBundle> {
+  if (typeof window === "undefined") return {}
+  try {
+    const raw = window.localStorage.getItem(`${GROUP_PENDING_PREFIX}${userId}`)
+    if (!raw) return {}
+    const parsed: unknown = JSON.parse(raw)
+    if (!isRecord(parsed)) return {}
+    const pending: Record<string, GroupBundle> = {}
+    for (const [groupId, bundle] of Object.entries(parsed)) {
+      if (groupId && isGroupBundle(bundle)) pending[groupId] = bundle
+    }
+    return pending
+  } catch {
+    return {}
+  }
+}
+
+function writePendingGroups(userId: string, pending: Record<string, GroupBundle>) {
+  if (typeof window === "undefined") return
+  try {
+    const key = `${GROUP_PENDING_PREFIX}${userId}`
+    if (Object.keys(pending).length === 0) {
+      window.localStorage.removeItem(key)
+      return
+    }
+    window.localStorage.setItem(key, JSON.stringify(pending))
+  } catch {
+    // The in-memory copy still carries the change for this session.
+  }
+}
+
 function writeLocalWorkspace(workspace: Workspace) {
   if (typeof window === "undefined") return
   try {
@@ -301,16 +351,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }))
   const [cloudReady, setCloudReady] = useState(false)
   const [hydrateNonce, setHydrateNonce] = useState(0)
+  const [groupSyncTick, setGroupSyncTick] = useState(0)
   const hydratedRef = useRef(false)
   const lastSyncedRef = useRef("")
   const workspaceRef = useRef(workspace)
   const saveSeq = useRef(0)
+  const groupReadyRef = useRef(false)
+  const groupSyncedRef = useRef<Record<string, string>>({})
+  const groupDirtyRef = useRef<Set<string>>(new Set())
+  const groupSavingRef = useRef<Set<string>>(new Set())
+  const pendingGroupsRef = useRef<Record<string, GroupBundle>>({})
   workspaceRef.current = workspace
 
   useEffect(() => {
     let cancelled = false
     hydratedRef.current = false
     saveSeq.current += 1
+    groupReadyRef.current = false
+    groupSyncedRef.current = {}
+    groupDirtyRef.current = new Set()
+    groupSavingRef.current = new Set()
+    pendingGroupsRef.current = userId ? readPendingGroups(userId) : {}
 
     if (!userId || !supabase) {
       setCloud({ status: "local", lastSavedAt: null, error: null })
@@ -337,6 +398,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         if (fallback) setWorkspace(fallback)
         setCloud({ status: "error", lastSavedAt: null, error: cloudErrorMessage(error.message) })
         setCloudReady(false)
+        groupReadyRef.current = true
         hydratedRef.current = true
         return
       }
@@ -353,6 +415,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           error: "The cloud workspace could not be read. Your local copy is still here.",
         })
         setCloudReady(false)
+        groupReadyRef.current = true
         hydratedRef.current = true
         return
       }
@@ -380,6 +443,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         writeUserCache(userId, seed, true)
         setCloud({ status: "error", lastSavedAt: null, error: cloudErrorMessage(saveError.message) })
         setCloudReady(false)
+        groupReadyRef.current = true
         hydratedRef.current = true
         return
       }
@@ -453,9 +517,235 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [workspace, cloudReady, userId])
 
+  /**
+   * Pull every group this account belongs to and merge its circle slice into
+   * the local workspace. Local edits that have not reached the server are
+   * protected by the pending map, so a refresh never silently throws them away.
+   */
+  const refreshGroups = useCallback(async (): Promise<string | null> => {
+    if (!userId) return "Sign in to use shared groups."
+    if (!supabase) return "Accounts are not configured."
+
+    const { groups, error } = await listSharedGroups()
+    if (error) {
+      // Local edits can still be kept safe in the pending map even when the
+      // group list cannot be read right now.
+      groupReadyRef.current = true
+      return error
+    }
+
+    const pending = pendingGroupsRef.current
+    setWorkspace((current) => {
+      let next = current
+
+      // Restore a group that only exists in the pending map (for example after
+      // the local cache was cleared) without touching a newer local copy.
+      for (const [groupId, bundle] of Object.entries(pending)) {
+        if (!next.circles.some((circle) => circle.id === bundle.circle.id)) {
+          next = mergeGroupBundle(next, {
+            ...bundle,
+            circle: { ...bundle.circle, sharedGroupId: groupId },
+          })
+        }
+      }
+
+      for (const row of groups) {
+        const bundle = bundleFromSharedGroup(row)
+        const groupId = bundle?.circle.sharedGroupId
+        if (!bundle || !groupId) continue
+        if (
+          pending[groupId] ||
+          groupDirtyRef.current.has(groupId) ||
+          groupSavingRef.current.has(groupId)
+        ) {
+          continue
+        }
+
+        const local = next.circles.find((circle) => circle.id === bundle.circle.id)
+        if (local) {
+          const localBundle = buildGroupBundle(next, local)
+          const localSignature = groupBundleSignature(localBundle)
+          if (
+            groupSyncedRef.current[groupId] &&
+            localSignature !== groupSyncedRef.current[groupId]
+          ) {
+            // The user changed this circle since the last sync. Keep their copy
+            // and let the push effect send it instead of pulling over it.
+            groupDirtyRef.current.add(groupId)
+            pendingGroupsRef.current[groupId] = localBundle
+            writePendingGroups(userId, pendingGroupsRef.current)
+            continue
+          }
+        }
+
+        groupSyncedRef.current[groupId] = groupBundleSignature(bundle)
+        next = mergeGroupBundle(next, bundle)
+      }
+
+      if (next === current) return current
+      return JSON.stringify(next) === JSON.stringify(current) ? current : next
+    })
+
+    groupReadyRef.current = true
+    setGroupSyncTick((current) => current + 1)
+    return null
+  }, [userId])
+
+  useEffect(() => {
+    if (!userId || !cloudReady) return
+
+    void refreshGroups()
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshGroups()
+    }
+    window.addEventListener("focus", refreshWhenVisible)
+    document.addEventListener("visibilitychange", refreshWhenVisible)
+    const interval = window.setInterval(refreshWhenVisible, 60_000)
+
+    return () => {
+      window.removeEventListener("focus", refreshWhenVisible)
+      document.removeEventListener("visibilitychange", refreshWhenVisible)
+      window.clearInterval(interval)
+    }
+  }, [userId, cloudReady, refreshGroups])
+
+  /**
+   * Push local edits to a group's own row. Each circle is compared on its own
+   * slice, so editing one circle never rewrites another member's ledger.
+   */
+  useEffect(() => {
+    if (!userId || !groupReadyRef.current) return
+
+    const sharedCircles = workspace.circles.filter(
+      (circle): circle is Circle & { sharedGroupId: string } => Boolean(circle.sharedGroupId),
+    )
+    if (sharedCircles.length === 0) return
+
+    const changed: { groupId: string; bundle: GroupBundle; signature: string }[] = []
+    for (const circle of sharedCircles) {
+      const groupId = circle.sharedGroupId
+      const bundle = buildGroupBundle(workspace, circle)
+      const signature = groupBundleSignature(bundle)
+      if (groupSyncedRef.current[groupId] === signature) {
+        groupDirtyRef.current.delete(groupId)
+        continue
+      }
+      groupDirtyRef.current.add(groupId)
+      pendingGroupsRef.current[groupId] = bundle
+      changed.push({ groupId, bundle, signature })
+    }
+
+    if (changed.length === 0) return
+    writePendingGroups(userId, pendingGroupsRef.current)
+
+    const timer = window.setTimeout(() => {
+      for (const { groupId, bundle, signature } of changed) {
+        if (groupSavingRef.current.has(groupId)) continue
+        groupSavingRef.current.add(groupId)
+
+        void saveSharedGroupData(groupId, bundle).then(({ error }) => {
+          groupSavingRef.current.delete(groupId)
+          if (error) {
+            // Keep the pending copy and retry on the next focus or change.
+            return
+          }
+
+          groupSyncedRef.current[groupId] = signature
+          groupDirtyRef.current.delete(groupId)
+          delete pendingGroupsRef.current[groupId]
+          writePendingGroups(userId, pendingGroupsRef.current)
+          setGroupSyncTick((current) => current + 1)
+        })
+      }
+    }, 700)
+
+    return () => window.clearTimeout(timer)
+  }, [workspace, cloudReady, userId, groupSyncTick])
+
   const retryCloudSync = useCallback(() => {
     setHydrateNonce((current) => current + 1)
   }, [])
+
+  const joinGroup = useCallback(async (code: string): Promise<JoinGroupResult> => {
+    const normalized = code.trim().toUpperCase()
+    if (normalized.length < 4) {
+      return { error: "Enter the code someone shared with you." }
+    }
+
+    const { group, error } = await joinSharedGroupByCode(normalized)
+    if (error || !group) {
+      return { error: error ?? "That group could not be joined." }
+    }
+
+    const bundle = bundleFromSharedGroup(group)
+    if (!bundle) {
+      return {
+        error: "This group is still being set up. Ask the owner to open it once, then try again.",
+      }
+    }
+
+    const groupId = bundle.circle.sharedGroupId
+    setWorkspace((current) => mergeGroupBundle(current, bundle))
+    if (groupId) {
+      groupSyncedRef.current[groupId] = groupBundleSignature(bundle)
+      groupDirtyRef.current.delete(groupId)
+      delete pendingGroupsRef.current[groupId]
+    }
+    groupReadyRef.current = true
+    return { error: null, circleId: bundle.circle.id }
+  }, [])
+
+  const shareCircle = useCallback(
+    async (circleId: string): Promise<ShareCircleResult> => {
+      if (!userId) return { error: "Sign in to share a circle." }
+      const circle = workspaceRef.current.circles.find((item) => item.id === circleId)
+      if (!circle) return { error: "That circle could not be found." }
+      if (circle.sharedGroupId && circle.sharedJoinCode) {
+        return { error: null, code: circle.sharedJoinCode }
+      }
+
+      const { group, error } = await createSharedGroup(circle.name)
+      if (error || !group) {
+        return { error: error ?? "The join code could not be created." }
+      }
+
+      const bundle = buildGroupBundle(workspaceRef.current, circle)
+      const saved = await saveSharedGroupData(group.id, bundle)
+
+      setWorkspace((current) => ({
+        ...current,
+        circles: current.circles.map((item) =>
+          item.id === circleId
+            ? {
+                ...item,
+                sharedGroupId: group.id,
+                sharedJoinCode: group.join_code,
+                sharedMemberCount: group.member_count ?? 1,
+              }
+            : item,
+        ),
+      }))
+
+      if (saved.error) {
+        pendingGroupsRef.current[group.id] = bundle
+        writePendingGroups(userId, pendingGroupsRef.current)
+        setGroupSyncTick((current) => current + 1)
+        return {
+          error:
+            "The code is ready, but the circle has not reached the server yet. It will retry when you are back online.",
+          code: group.join_code,
+        }
+      }
+
+      groupSyncedRef.current[group.id] = groupBundleSignature(bundle)
+      groupDirtyRef.current.delete(group.id)
+      delete pendingGroupsRef.current[group.id]
+      writePendingGroups(userId, pendingGroupsRef.current)
+      return { error: null, code: group.join_code }
+    },
+    [userId],
+  )
 
   const addContribution = useCallback((input: NewContribution) => {
     setWorkspace((current) => {
@@ -858,6 +1148,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       workspace,
       cloud,
       retryCloudSync,
+      joinGroup,
+      shareCircle,
+      refreshGroups,
       addContribution,
       addLoan,
       recordRepayment,
@@ -886,6 +1179,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       workspace,
       cloud,
       retryCloudSync,
+      joinGroup,
+      shareCircle,
+      refreshGroups,
       addContribution,
       addLoan,
       recordRepayment,
