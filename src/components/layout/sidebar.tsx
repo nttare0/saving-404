@@ -65,7 +65,7 @@ export function Sidebar() {
           <div className="mt-5 border-t border-sidebar-border/70 px-2 pt-4">
             <p className="text-xs font-medium text-muted-foreground">Next goal</p>
             <NavLink
-              to="/savings"
+              to="/vault"
               className="group mt-2 flex items-center gap-2.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.07] text-primary">

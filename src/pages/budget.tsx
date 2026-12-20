@@ -458,7 +458,7 @@ export function BudgetPage() {
             </div>
 
             <Link
-              to="/savings"
+              to="/vault"
               className="flex items-center gap-1.5 border-t border-border/60 px-[18px] py-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-primary sm:px-5"
             >
               Manage goals

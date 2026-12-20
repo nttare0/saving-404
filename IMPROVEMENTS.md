@@ -10,7 +10,7 @@ Effort is rough: **S** under half a day, **M** about a day, **L** more than a da
 | --- | --- | --- |
 | 1 | One ledger for savings and budget | **Done** — `budget.savingsTarget` plus `vaultLog` drives “set aside”; legacy savings categories are folded into the target on load. |
 | 2 | Real goal management | **Done** — create, rename, retarget, change date/icon, withdraw, delete when empty. |
-| 3 | Full savings activity log | **Done** — `/savings` panel with source filters and Home “View all”. |
+| 3 | Full savings activity log | **Done** — `/vault` panel with source filters and Home “View all”. |
 | 4 | Spending vs money set aside | **Done** — `budgetTotals` returns `spent`, `setAside`, and `committed`; a met savings target is complete, not over. |
 | 5 | One primary Save money action | **Done** — page-header duplicates removed; top bar + mobile FAB remain. |
 | 6 | Actionable leftovers | **Done** — Apply leftovers with confirmation; persisted per month via `lastSweep`. |
@@ -56,7 +56,7 @@ product.
 **Problem:** README promises “a log of every deposit, auto-save, and round-up”, but the
 Savings page has no log. Home shows only the last five deposits, with no way to see the rest.
 
-**Change:** Add an Activity panel or `/savings/activity` view with date, goal, source, and
+**Change:** Add an Activity panel or `/vault` view with date, goal, source, and
 amount, plus a source filter. Add **View all** to Home’s Recent deposits.
 
 **Why:** The code already stores the data; the missing screen is the gap.

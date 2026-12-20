@@ -315,7 +315,7 @@ export function OverviewPage() {
           title="Recent activity"
           action={
             <Link
-              to="/savings"
+              to="/vault"
               className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
               View all

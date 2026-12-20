@@ -87,7 +87,7 @@ export function SearchDialog({
               id: entry.id,
               label: goal?.name ?? "Personal savings",
               detail: `${entry.source === "withdrawal" ? "Withdrawal" : "Deposit"} · ${formatMoney(entry.amount)} · ${formatDate(entry.date)}`,
-              to: "/savings",
+              to: "/vault",
               icon: PiggyBank,
               kind: "deposit" as const,
             }
