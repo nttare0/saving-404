@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
-import { ChevronRight, Plus, Search } from "lucide-react"
+import { Plus, Search } from "lucide-react"
 import { Logo } from "@/components/layout/logo"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { NotificationsMenu } from "@/components/layout/notifications-menu"
@@ -26,27 +26,23 @@ export function Topbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="lg:hidden">
-          <Logo compact />
+        <div className="shrink-0 lg:hidden">
+          <Logo />
         </div>
 
-        <div className="hidden min-w-0 items-center gap-1.5 text-[12.5px] lg:flex">
-          <span className="text-muted-foreground">Saving</span>
-          <ChevronRight className="size-3.5 text-muted-foreground/50" />
-          <span className="truncate font-medium text-foreground">
-            {activeNav?.label ?? "Page not found"}
-          </span>
+        <div className="hidden min-w-0 items-center text-sm lg:flex">
+          <span className="truncate font-medium text-foreground">{activeNav?.label ?? "Page not found"}</span>
         </div>
 
         <div className="ml-1 flex flex-1 items-center justify-end gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="group hidden h-9 w-[248px] items-center gap-2 rounded-lg border border-border/80 bg-card/70 px-3 text-left text-[12.5px] text-muted-foreground shadow-soft transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:flex"
+            className="group hidden h-9 w-[248px] items-center gap-2 rounded-lg border border-border/80 bg-card/70 px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:flex"
           >
             <Search className="size-3.5" />
             <span className="flex-1">Search…</span>
-            <kbd className="rounded border border-border bg-muted/80 px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground">
+            <kbd className="rounded border border-border bg-muted/80 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
               ⌘K
             </kbd>
           </button>
@@ -74,7 +70,7 @@ export function Topbar() {
 
           <Link
             to="/settings"
-            className="ml-1 hidden size-8 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary ring-1 ring-primary/15 transition-colors hover:bg-primary/15 md:flex"
+            className="ml-1 hidden size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary ring-1 ring-primary/15 transition-colors hover:bg-primary/15 md:flex"
             aria-label="Open your profile settings"
           >
             {initials(workspace.profile.name)}

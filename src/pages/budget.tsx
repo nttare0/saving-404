@@ -1,34 +1,33 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { Pencil, PiggyBank, Plus, ReceiptText, RotateCcw, Wallet } from "lucide-react"
+import { CalendarDays, Pencil, PiggyBank, Plus, ReceiptText, RotateCcw, Wallet } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
-import { Panel, SectionLabel } from "@/components/common/panel"
+import { Panel } from "@/components/common/panel"
 import { ProgressBar } from "@/components/common/progress-bar"
-import { StatusBadge } from "@/components/common/status-badge"
+import { StatCard } from "@/components/common/stat-card"
 import { MoneyInput } from "@/components/common/money-input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { BudgetRings } from "@/components/charts/budget-rings"
 import { CategoryDialog } from "@/components/dialogs/category-dialog"
 import { ExpenseDialog } from "@/components/dialogs/expense-dialog"
 import { useWorkspace } from "@/store/workspace"
-import {
-  budgetTotals,
-  bucketTotals,
-  usageTone,
-} from "@/lib/analytics"
+import { budgetTotals, bucketTotals, usageTone } from "@/lib/analytics"
 import { formatDate, formatMoney, formatPercent } from "@/lib/format"
 import { categoryIcons } from "@/lib/category-icons"
 import type { BudgetCategory, Bucket } from "@/lib/data"
 import { cn } from "@/lib/utils"
 
-
 const bucketMeta: Record<Bucket, { label: string; description: string; color: string }> = {
-  needs: { label: "Needs", description: "Essentials that keep life running", color: "bg-chart-1" },
-  wants: { label: "Wants", description: "Joy, convenience and the occasional treat", color: "bg-chart-2" },
-  savings: { label: "Savings", description: "Money moved toward future you", color: "bg-chart-3" },
+  needs: { label: "Needs", description: "Housing, food, transport and bills.", color: "bg-chart-1" },
+  wants: { label: "Wants", description: "Optional spending and extras.", color: "bg-chart-2" },
+  savings: { label: "Savings", description: "Money set aside for later.", color: "bg-chart-3" },
 }
+
+const frameworks = [
+  { id: "50/30/20" as const, label: "50 / 30 / 20" },
+  { id: "zero-based" as const, label: "Zero-based" },
+]
 
 export function BudgetPage() {
   const { workspace, updateBudget, setFramework } = useWorkspace()
@@ -67,15 +66,12 @@ export function BudgetPage() {
   function handleFramework(next: "50/30/20" | "zero-based") {
     if (next === budget.framework) return
     setFramework(next)
-    if (next === "50/30/20") {
-      toast.success("Switched to 50/30/20", {
-        description: "Category limits were rebalanced to fit 50% needs, 30% wants and 20% savings.",
-      })
-    } else {
-      toast.success("Switched to zero-based budgeting", {
-        description: "Every franc gets a job. Adjust limits until the plan balances.",
-      })
-    }
+    toast.success(next === "50/30/20" ? "50/30/20 applied" : "Zero-based applied", {
+      description:
+        next === "50/30/20"
+          ? "Limits were rebalanced to 50% needs, 30% wants, and 20% savings."
+          : "Adjust category limits until every franc is allocated.",
+    })
   }
 
   function saveIncome() {
@@ -86,29 +82,33 @@ export function BudgetPage() {
 
   function setMode(mode: "rollover" | "sweep") {
     updateBudget({ rolloverMode: mode })
-    toast.success(mode === "rollover" ? "Rollover turned on" : "Sweep to savings turned on", {
+    toast.success(mode === "rollover" ? "Leftovers will roll over" : "Leftovers will move to savings", {
       description:
         mode === "rollover"
-          ? `${formatMoney(totals.unused)} of money left will move into next month.`
-          : `${formatMoney(totals.unused)} of money left will move into savings.`,
+          ? `${formatMoney(totals.unused)} stays in its categories next month.`
+          : `${formatMoney(totals.unused)} will be added to savings.`,
     })
   }
 
   const unallocated = totals.unallocated
+  const frameworkCopy =
+    budget.framework === "50/30/20"
+      ? "50% needs, 30% wants, 20% savings."
+      : "Assign every franc to a category."
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        eyebrow={`${formatDate(new Date(), "long")} · ${budget.framework}`}
+        eyebrow={formatDate(new Date(), "long")}
         title="Budget"
-        description="Plan what you can spend, put a limit on each category, and keep a little for later."
+        description="Set a limit for each category and track what is left this month."
         actions={
           <>
-            <Button variant="outline" className="h-10 gap-1.5 rounded-lg sm:h-9" onClick={() => openCreate("needs")}>
+            <Button variant="outline" className="h-10 gap-1.5 rounded-lg px-3 sm:h-9 sm:px-4" onClick={() => openCreate("needs")}>
               <Plus className="size-4" />
               Add category
             </Button>
-            <Button className="h-10 gap-1.5 rounded-lg sm:h-9" onClick={() => setExpenseOpen(true)}>
+            <Button className="h-10 gap-1.5 rounded-lg px-3 sm:h-9 sm:px-4" onClick={() => setExpenseOpen(true)}>
               <ReceiptText className="size-4" />
               Add expense
             </Button>
@@ -116,105 +116,66 @@ export function BudgetPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-3 xl:grid-cols-4">
-        <div className="rounded-2xl border border-primary/15 bg-[linear-gradient(150deg,color-mix(in_oklab,var(--primary)_8%,var(--card)),var(--card))] p-3.5 shadow-soft sm:p-5">
-          <p className="text-[10.5px] font-medium text-muted-foreground sm:text-[11px]">Monthly income</p>
-          <p className="num mt-1.5 text-[17px] font-semibold tracking-[-0.03em] sm:mt-2 sm:text-[22px]">{formatMoney(budget.monthlyIncome)}</p>
-          <p className="mt-1 text-[10.5px] text-muted-foreground">{formatDate(new Date(), "month")} plan</p>
-        </div>
-        <div className="rounded-2xl border border-border/80 bg-card p-3.5 shadow-soft sm:p-5">
-          <p className="text-[10.5px] font-medium text-muted-foreground sm:text-[11px]">Spent so far</p>
-          <p className="num mt-1.5 text-[17px] font-semibold tracking-[-0.03em] sm:mt-2 sm:text-[22px]">{formatMoney(totals.spent)}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[9.5px] text-muted-foreground sm:text-[10.5px]">
-            <span>{formatPercent(spentPct)} of income</span>
-            {totals.overspent > 0 ? (
-              <StatusBadge tone="danger" className="px-1.5 py-0 text-[9.5px]">
-                {formatMoney(totals.overspent)} over
-              </StatusBadge>
-            ) : null}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-border/80 bg-card p-3.5 shadow-soft sm:p-5">
-          <p className="text-[10.5px] font-medium text-muted-foreground sm:text-[11px]">Remaining</p>
-          <p className="num mt-1.5 text-[17px] font-semibold tracking-[-0.03em] sm:mt-2 sm:text-[22px]">{formatMoney(totals.remaining)}</p>
-          <p className="num mt-1 text-[10.5px] text-muted-foreground">
-            ≈ {formatMoney(safeDaily)} / day for {daysLeft} days
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border/80 bg-card p-3.5 shadow-soft sm:p-5">
-          <p className="text-[10.5px] font-medium text-muted-foreground sm:text-[11px]">Money left</p>
-          <p className="num mt-1.5 text-[17px] font-semibold tracking-[-0.03em] sm:mt-2 sm:text-[22px]">{formatMoney(totals.unused)}</p>
-          <p className="mt-1 text-[9.5px] leading-relaxed text-muted-foreground sm:text-[10.5px]">
-            {budget.rolloverMode === "rollover" ? "Rolls into next month" : "Sweeps into savings"}
-          </p>
-        </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        <StatCard
+          accent
+          label="Monthly income"
+          value={formatMoney(budget.monthlyIncome)}
+          icon={Wallet}
+          hint={`${formatDate(new Date(), "month")} plan`}
+        />
+        <StatCard
+          label="Spent"
+          value={formatMoney(totals.spent)}
+          icon={ReceiptText}
+          hint={
+            totals.overspent > 0
+              ? `${formatMoney(totals.overspent)} over category limits`
+              : `${formatPercent(spentPct)} of income`
+          }
+        />
+        <StatCard
+          label="Left to spend"
+          value={formatMoney(totals.remaining)}
+          icon={CalendarDays}
+          hint={`About ${formatMoney(safeDaily)} per day for ${daysLeft} days`}
+        />
       </div>
 
-      <section className="rounded-2xl border border-border/80 bg-card p-4 shadow-soft sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <section className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-[14px] font-semibold tracking-[-0.01em]">Budgeting framework</h2>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              Pick how to split your money. You can change this later.
-            </p>
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em]">Method</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{frameworkCopy}</p>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center" role="group" aria-label="Budgeting framework">
-            <button
-              type="button"
-              aria-pressed={budget.framework === "50/30/20"}
-              onClick={() => handleFramework("50/30/20")}
-              className={cn(
-                "w-full rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:w-[220px] sm:px-3.5",
-                budget.framework === "50/30/20"
-                  ? "border-primary/30 bg-primary/[0.05]"
-                  : "border-border/70 hover:border-border",
-              )}
-            >
-              <span className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold">50 / 30 / 20</span>
-                <span
+          <div
+            className="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted/60 p-1 sm:w-auto"
+            role="group"
+            aria-label="Budget method"
+          >
+            {frameworks.map((option) => {
+              const selected = budget.framework === option.id
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleFramework(option.id)}
                   className={cn(
-                    "flex size-3.5 items-center justify-center rounded-full border",
-                    budget.framework === "50/30/20" ? "border-primary" : "border-muted-foreground/40",
+                    "rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                    selected
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-card hover:text-foreground",
                   )}
                 >
-                  {budget.framework === "50/30/20" ? <span className="size-1.5 rounded-full bg-primary" /> : null}
-                </span>
-              </span>
-              <span className="mt-0.5 block text-[10.5px] leading-snug text-muted-foreground">
-                Half for needs, a little for fun, some for later.
-              </span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={budget.framework === "zero-based"}
-              onClick={() => handleFramework("zero-based")}
-              className={cn(
-                "w-full rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:w-[220px] sm:px-3.5",
-                budget.framework === "zero-based"
-                  ? "border-primary/30 bg-primary/[0.05]"
-                  : "border-border/70 hover:border-border",
-              )}
-            >
-              <span className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold">Zero-based</span>
-                <span
-                  className={cn(
-                    "flex size-3.5 items-center justify-center rounded-full border",
-                    budget.framework === "zero-based" ? "border-primary" : "border-muted-foreground/40",
-                  )}
-                >
-                  {budget.framework === "zero-based" ? <span className="size-1.5 rounded-full bg-primary" /> : null}
-                </span>
-              </span>
-              <span className="mt-0.5 block text-[10.5px] leading-snug text-muted-foreground">
-                Every franc gets a job.
-              </span>
-            </button>
+                  {option.label}
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/60 pt-3 text-[10.5px] text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border/60 pt-3 text-sm text-muted-foreground">
           <span>
             Allocated <span className="num font-medium text-foreground">{formatMoney(totals.allocated)}</span> of{" "}
             <span className="num">{formatMoney(budget.monthlyIncome)}</span>
@@ -226,12 +187,12 @@ export function BudgetPage() {
             )}
           >
             {Math.abs(unallocated) < 1000
-              ? "Perfectly balanced"
+              ? "Balanced"
               : unallocated > 0
                 ? `${formatMoney(unallocated)} unallocated`
                 : `${formatMoney(Math.abs(unallocated))} over income`}
           </span>
-          <span className="ml-auto">Limits reset on the 1st</span>
+          <span className="sm:ml-auto">Limits reset on the 1st</span>
         </div>
       </section>
 
@@ -244,26 +205,27 @@ export function BudgetPage() {
             const bucketPct = (bucketSpent / Math.max(1, bucketCap)) * 100
             const target = targets[bucket]
             return (
-              <section key={bucket} className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-soft">
-                <div className="flex flex-col gap-2 border-b border-border/60 px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:px-5">
+              <section key={bucket} className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+                <div className="flex flex-col gap-2 border-b border-border/60 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:px-5">
                   <div className="flex items-start gap-2.5">
-                    <span className={cn("mt-1 size-2 shrink-0 rounded-full", bucketMeta[bucket].color)} />
+                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", bucketMeta[bucket].color)} />
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-[13.5px] font-semibold capitalize">{bucketMeta[bucket].label}</h2>
-                        <span className="num text-[10px] text-muted-foreground">
-                          {formatPercent(bucketPct)} used
-                        </span>
+                      <div className="flex items-baseline gap-2">
+                        <h2 className="text-[15px] font-semibold tracking-[-0.015em]">{bucketMeta[bucket].label}</h2>
+                        <span className="num text-xs text-muted-foreground">{formatPercent(bucketPct)} used</span>
                       </div>
-                      <p className="text-[10.5px] text-muted-foreground">{bucketMeta[bucket].description}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">{bucketMeta[bucket].description}</p>
                     </div>
                   </div>
-                  <div className="sm:text-right">
-                    <p className="num text-[11.5px] font-medium">
-                      {formatMoney(bucketSpent)} <span className="font-normal text-muted-foreground">of {formatMoney(bucketCap)}</span>
+                  <div className="pl-[18px] sm:pl-0 sm:text-right">
+                    <p className="num text-sm font-medium">
+                      {formatMoney(bucketSpent)}{" "}
+                      <span className="font-normal text-muted-foreground">of {formatMoney(bucketCap)}</span>
                     </p>
-                    <p className="num text-[9.5px] text-muted-foreground">
-                      {formatMoney(target)} target at {budget.framework === "50/30/20" ? (bucket === "needs" ? "50%" : bucket === "wants" ? "30%" : "20%") : "your plan"}
+                    <p className="num mt-0.5 text-xs text-muted-foreground">
+                      {budget.framework === "50/30/20"
+                        ? `${formatMoney(target)} target · ${bucket === "needs" ? "50%" : bucket === "wants" ? "30%" : "20%"}`
+                        : `${categories.length} categories`}
                     </p>
                   </div>
                 </div>
@@ -274,10 +236,13 @@ export function BudgetPage() {
                     const tone = usageTone(pct)
                     const Icon = categoryIcons[category.icon] ?? Wallet
                     return (
-                      <div key={category.id} className="group flex items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-muted/25 sm:items-center sm:gap-3 sm:px-5">
+                      <div
+                        key={category.id}
+                        className="group flex items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-muted/25 sm:items-center sm:gap-3 sm:px-5"
+                      >
                         <span
                           className={cn(
-                            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border sm:mt-0",
+                            "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border sm:mt-0",
                             tone === "over"
                               ? "border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-300"
                               : tone === "warn"
@@ -285,12 +250,12 @@ export function BudgetPage() {
                                 : "border-border/70 bg-muted/40 text-muted-foreground",
                           )}
                         >
-                          <Icon className="size-3.5" strokeWidth={1.9} />
+                          <Icon className="size-4" strokeWidth={1.9} />
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-2">
-                            <p className="truncate text-[12.5px] font-medium">{category.name}</p>
-                            <p className="num text-[10.5px] text-muted-foreground sm:shrink-0 sm:text-[11px]">
+                            <p className="truncate text-sm font-medium">{category.name}</p>
+                            <p className="num text-xs text-muted-foreground">
                               <span className="font-medium text-foreground">{formatMoney(category.spent)}</span> of{" "}
                               {formatMoney(category.cap)}
                             </p>
@@ -304,7 +269,7 @@ export function BudgetPage() {
                             />
                             <span
                               className={cn(
-                                "num w-9 shrink-0 text-right text-[9.5px] font-medium",
+                                "num w-9 shrink-0 text-right text-xs font-medium",
                                 tone === "over"
                                   ? "text-rose-600 dark:text-rose-300"
                                   : tone === "warn"
@@ -317,12 +282,10 @@ export function BudgetPage() {
                           </div>
                           <p
                             className={cn(
-                              "mt-1 text-[9.5px]",
+                              "mt-1 text-xs",
                               category.spent > category.cap
                                 ? "text-rose-600 dark:text-rose-300"
-                                : category.spent === category.cap
-                                  ? "text-muted-foreground"
-                                  : "text-muted-foreground",
+                                : "text-muted-foreground",
                             )}
                           >
                             {category.spent > category.cap
@@ -335,7 +298,7 @@ export function BudgetPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-9 shrink-0 self-start rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:self-center lg:size-8 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                          className="size-9 shrink-0 self-start rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:self-center lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
                           onClick={() => openEdit(category)}
                           aria-label={`Edit ${category.name}`}
                         >
@@ -345,18 +308,17 @@ export function BudgetPage() {
                     )
                   })}
                   {categories.length === 0 ? (
-                    <p className="px-5 py-5 text-[11.5px] text-muted-foreground">
-                      No categories in this bucket yet.
-                    </p>
+                    <p className="px-5 py-5 text-sm text-muted-foreground">No categories yet.</p>
                   ) : null}
                 </div>
 
                 <button
                   type="button"
                   onClick={() => openCreate(bucket)}
-                  className="flex w-full items-center gap-1.5 border-t border-border/60 px-4 py-3 text-left text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-primary sm:px-5"
+                  className="flex w-full items-center gap-1.5 border-t border-border/60 px-[18px] py-3.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-primary sm:px-5"
                 >
-                  <Plus className="size-3" /> Add a {bucketMeta[bucket].label.toLowerCase()} category
+                  <Plus className="size-3.5" />
+                  Add category
                 </button>
               </section>
             )
@@ -364,48 +326,26 @@ export function BudgetPage() {
         </div>
 
         <div className="space-y-4">
-          <Panel
-            title="Where it goes"
-            description="Spending against each group's limit."
-            action={<SectionLabel>This month</SectionLabel>}
-          >
-            <div className="flex justify-center py-1">
-              <BudgetRings buckets={buckets} />
-            </div>
-            <div className="mt-2 space-y-2">
-              {(["needs", "wants", "savings"] as Bucket[]).map((bucket) => (
-                <div key={bucket} className="flex items-center gap-2 text-[11px]">
-                  <span className={cn("size-2 rounded-full", bucketMeta[bucket].color)} />
-                  <span className="capitalize text-muted-foreground">{bucketMeta[bucket].label}</span>
-                  <span className="num ml-auto">
-                    {formatMoney(buckets[bucket].spent)}{" "}
-                    <span className="text-muted-foreground">of {formatMoney(buckets[bucket].cap)}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Panel>
-
-          <Panel title="Leftovers" description="Decide what happens to money left at month end.">
-            <div className="space-y-2" role="group" aria-label="Rollover behavior">
+          <Panel title="Leftovers" description="Where unused limits go at month end.">
+            <div className="space-y-2" role="group" aria-label="Leftover behavior">
               <button
                 type="button"
                 aria-pressed={budget.rolloverMode === "rollover"}
                 onClick={() => setMode("rollover")}
                 className={cn(
-                  "flex w-full items-start gap-2.5 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                  "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   budget.rolloverMode === "rollover"
                     ? "border-primary/30 bg-primary/[0.04]"
                     : "border-border/70 hover:border-border",
                 )}
               >
-                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <RotateCcw className="size-3.5" />
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <RotateCcw className="size-4" />
                 </span>
                 <span>
-                  <span className="block text-[12px] font-medium">Roll into next month</span>
-                  <span className="mt-0.5 block text-[10.5px] leading-relaxed text-muted-foreground">
-                    Money left tops up the same categories next month.
+                  <span className="block text-sm font-medium">Roll into next month</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                    Unused limits stay in their categories.
                   </span>
                 </span>
               </button>
@@ -414,30 +354,30 @@ export function BudgetPage() {
                 aria-pressed={budget.rolloverMode === "sweep"}
                 onClick={() => setMode("sweep")}
                 className={cn(
-                  "flex w-full items-start gap-2.5 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                  "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   budget.rolloverMode === "sweep"
                     ? "border-primary/30 bg-primary/[0.04]"
                     : "border-border/70 hover:border-border",
                 )}
               >
-                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <PiggyBank className="size-3.5" />
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <PiggyBank className="size-4" />
                 </span>
                 <span>
-                  <span className="block text-[12px] font-medium">Sweep into savings</span>
-                  <span className="mt-0.5 block text-[10.5px] leading-relaxed text-muted-foreground">
-                    Leftover money moves straight into your savings.
+                  <span className="block text-sm font-medium">Move to savings</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                    Unused limits are added to savings.
                   </span>
                 </span>
               </button>
             </div>
 
-            <div className="mt-3 flex items-start justify-between gap-3 border-t border-border/60 pt-3">
+            <div className="mt-4 flex items-start justify-between gap-3 border-t border-border/60 pt-3.5">
               <div>
-                <Label htmlFor="auto-sweep" className="text-[11.5px] font-medium">
+                <Label htmlFor="auto-sweep" className="text-sm font-medium">
                   Apply automatically
                 </Label>
-                <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   At the end of {formatDate(new Date(), "month")}.
                 </p>
               </div>
@@ -447,11 +387,11 @@ export function BudgetPage() {
                 onCheckedChange={(checked) => {
                   updateBudget({ sweepUnused: checked })
                   toast.success(
-                    checked ? "Leftovers will apply automatically" : "Leftovers will wait for you",
+                    checked ? "Automatic leftovers on" : "Automatic leftovers off",
                     {
                       description: checked
-                        ? "At the end of the month, money left follows the rule you picked."
-                        : "You can apply leftovers yourself when the month closes.",
+                        ? "Unused limits follow this rule at month end."
+                        : "Apply leftovers yourself when the month closes.",
                     },
                   )
                 }}
@@ -459,64 +399,42 @@ export function BudgetPage() {
               />
             </div>
 
-            <div className="mt-3 rounded-lg bg-muted/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+            <div className="mt-4 rounded-lg bg-muted/40 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
               <span className="num font-medium text-foreground">{formatMoney(totals.unused)}</span>{" "}
               {!budget.sweepUnused
-                ? "is waiting for you to apply it when the month closes."
+                ? "is not applied automatically. Apply it when the month closes."
                 : budget.rolloverMode === "rollover"
-                  ? "is on track to roll into next month."
-                  : "is on track to move into savings."}
+                  ? "will roll into next month."
+                  : "will move to savings."}
             </div>
           </Panel>
 
-          <Panel title="Monthly income" description="Everything is measured against this number.">
+          <Panel title="Income" description="Sets the size of this month's plan.">
             <div className="space-y-2">
-              <Label htmlFor="monthly-income" className="text-[11.5px]">
-                Take-home income
+              <Label htmlFor="monthly-income" className="text-xs">
+                Monthly take-home
               </Label>
               <MoneyInput id="monthly-income" value={incomeDraft} onValueChange={setIncomeDraft} />
               <Button
                 variant="outline"
-                className="h-9 w-full rounded-lg"
+                className="h-10 w-full rounded-lg"
                 onClick={saveIncome}
                 disabled={typeof incomeDraft !== "number" || incomeDraft <= 0 || incomeDraft === budget.monthlyIncome}
               >
                 Update income
               </Button>
             </div>
-            <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3 text-[10.5px] text-muted-foreground">
-              <span>Planned allocation</span>
+            <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs text-muted-foreground">
+              <span>Allocated</span>
               <span className="num">{formatPercent((totals.allocated / Math.max(1, budget.monthlyIncome)) * 100)}</span>
             </div>
-            <div className="mt-2">
-              <ProgressBar
-                value={(totals.allocated / Math.max(1, budget.monthlyIncome)) * 100}
-                tone={totals.allocated > budget.monthlyIncome ? "warn" : "accent"}
-                className="h-1"
-                label="Income allocated"
-              />
-            </div>
+            <ProgressBar
+              value={(totals.allocated / Math.max(1, budget.monthlyIncome)) * 100}
+              tone={totals.allocated > budget.monthlyIncome ? "warn" : "accent"}
+              className="mt-2 h-1.5"
+              label="Income allocated"
+            />
           </Panel>
-        </div>
-      </div>
-
-      <div className="grid gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 sm:grid-cols-3 sm:p-5">
-        <div>
-          <p className="text-[11px] font-medium">Spending pace</p>
-          <p className="num mt-1 text-[16px] font-semibold">{formatMoney(safeDaily)}</p>
-          <p className="mt-0.5 text-[10.5px] text-muted-foreground">Safe to spend per day for the rest of the month.</p>
-        </div>
-        <div>
-          <p className="text-[11px] font-medium">Categories near the limit</p>
-          <p className="num mt-1 text-[16px] font-semibold">
-            {budget.categories.filter((category) => usageTone((category.spent / Math.max(1, category.cap)) * 100) !== "ok").length}
-          </p>
-          <p className="mt-0.5 text-[10.5px] text-muted-foreground">Categories at 78% or more of their limit.</p>
-        </div>
-        <div>
-          <p className="text-[11px] font-medium">Overspending</p>
-          <p className="num mt-1 text-[16px] font-semibold">{formatMoney(totals.overspent)}</p>
-          <p className="mt-0.5 text-[10.5px] text-muted-foreground">Across all categories this month.</p>
         </div>
       </div>
 

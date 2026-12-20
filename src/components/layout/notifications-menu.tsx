@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { Bell, ChevronRight, PiggyBank, Target, WalletCards } from "lucide-react"
+import { Bell, PiggyBank, Target, WalletCards } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -46,11 +46,11 @@ export function NotificationsMenu() {
       items.push({
         id: "budget",
         icon: WalletCards,
-        title: `${capAlerts.length} ${capAlerts.length === 1 ? "category is" : "categories are"} near the limit`,
+        title: `${capAlerts.length} ${capAlerts.length === 1 ? "category" : "categories"} to review`,
         detail:
           budgets.overspent > 0
-            ? `${formatMoney(budgets.overspent)} over budget in total`
-            : `${formatMoney(budgets.unused)} left to allocate or roll over`,
+            ? `${formatMoney(budgets.overspent)} over category limits`
+            : "Some categories are close to their limit",
         href: "/budget",
         tone: "warning" as const,
       })
@@ -70,7 +70,7 @@ export function NotificationsMenu() {
         id: "auto-save",
         icon: PiggyBank,
         title: "Auto-save is paused",
-        detail: "Turn it on to keep your savings growing",
+        detail: "Turn it on to deposit automatically each month.",
         href: "/vault",
         tone: "warning" as const,
       })
@@ -85,7 +85,7 @@ export function NotificationsMenu() {
           variant="ghost"
           size="icon"
           className="relative size-9 rounded-lg text-muted-foreground hover:text-foreground"
-          aria-label={`Notifications${alerts.length ? `, ${alerts.length} unread` : ""}`}
+          aria-label={`Notifications${alerts.length ? `, ${alerts.length} alerts` : ""}`}
         >
           <Bell className="size-4" />
           {alerts.length ? (
@@ -95,8 +95,8 @@ export function NotificationsMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[320px] max-w-[calc(100vw-1rem)] rounded-xl p-0">
         <div className="flex items-center justify-between border-b border-border/60 px-3.5 py-2.5">
-          <p className="text-[13px] font-semibold">Worth a look</p>
-          <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          <p className="text-sm font-semibold">Alerts</p>
+          <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
             {alerts.length}
           </span>
         </div>
@@ -112,26 +112,25 @@ export function NotificationsMenu() {
                   <alert.icon className="size-3.5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[12.5px] font-medium leading-snug">{alert.title}</span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+                  <span className="block text-[13px] font-medium leading-snug">{alert.title}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
                     {alert.detail}
                   </span>
                 </span>
-                <ChevronRight className="mt-1 size-3.5 shrink-0 text-muted-foreground/60" />
               </Link>
             ))
           ) : (
-            <p className="px-3 py-6 text-center text-[12px] text-muted-foreground">
-              You are all clear. Nothing needs a decision today.
+            <p className="px-3 py-6 text-center text-[13px] text-muted-foreground">
+              No alerts.
             </p>
           )}
         </div>
         <div className="border-t border-border/60 p-1.5">
           <Link
             to="/settings"
-            className="block rounded-lg px-2.5 py-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+            className="block rounded-lg px-2.5 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
           >
-            Notification preferences
+            Notification settings
           </Link>
         </div>
       </DropdownMenuContent>

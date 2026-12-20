@@ -24,14 +24,13 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border/80 bg-card p-3.5 shadow-soft sm:p-5",
-        accent &&
-          "border-primary/15 bg-[linear-gradient(160deg,color-mix(in_oklab,var(--primary)_8%,var(--card)),var(--card)_62%)]",
+        "group relative overflow-hidden rounded-2xl border border-border/80 bg-card p-4 sm:p-5",
+        accent && "border-primary/20 bg-primary/[0.035]",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[10.5px] font-medium text-muted-foreground sm:text-[12px]">{label}</p>
+        <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
         {Icon ? (
           <span
             className={cn(
@@ -39,24 +38,24 @@ export function StatCard({
               accent && "border-primary/15 bg-primary/10 text-primary",
             )}
           >
-            <Icon className="size-3.5 sm:size-4" strokeWidth={1.7} aria-hidden="true" />
+            <Icon className="size-4" strokeWidth={1.7} aria-hidden="true" />
           </span>
         ) : null}
       </div>
-      <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:mt-3">
-        <p className="num text-[17px] font-semibold leading-none tracking-[-0.035em] text-foreground sm:text-[22px] xl:text-[24px]">
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1.5">
+        <p className="num text-[22px] font-semibold leading-none tracking-[-0.04em] text-foreground lg:text-[24px] xl:text-[26px]">
           {value}
         </p>
         {delta ? (
           <span
             className={cn(
-              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9.5px] font-medium sm:text-[10.5px]",
+              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium sm:text-xs",
               deltaTone === "positive" && "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
               deltaTone === "negative" && "bg-rose-500/10 text-rose-700 dark:text-rose-300",
               deltaTone === "neutral" && "bg-muted text-muted-foreground",
             )}
           >
-            {deltaIsNumeric ? (
+            {deltaIsNumeric && deltaTone !== "neutral" ? (
               deltaTone === "negative" ? (
                 <ArrowDownRight className="size-3" />
               ) : (
@@ -67,7 +66,7 @@ export function StatCard({
           </span>
         ) : null}
       </div>
-      {hint ? <div className="mt-1.5 text-[10.5px] leading-relaxed text-muted-foreground sm:mt-2 sm:text-[11.5px]">{hint}</div> : null}
+      {hint ? <div className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">{hint}</div> : null}
     </div>
   )
 }

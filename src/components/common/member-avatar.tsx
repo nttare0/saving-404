@@ -14,9 +14,9 @@ const toneMap: Record<Member["tone"], string> = {
 }
 
 const sizes = {
-  xs: "size-6 text-[9px]",
-  sm: "size-7 text-[10px]",
-  md: "size-9 text-[11px]",
+  xs: "size-6 text-xs",
+  sm: "size-7 text-xs",
+  md: "size-9 text-xs",
   lg: "size-11 text-xs",
 }
 
@@ -72,7 +72,7 @@ export function AvatarStack({
         />
       ))}
       {rest > 0 ? (
-        <span className="ml-1 inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-border bg-muted px-1.5 text-[10px] font-medium text-muted-foreground">
+        <span className="ml-1 inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-border bg-muted px-1.5 text-xs font-medium text-muted-foreground">
           +{rest}
         </span>
       ) : null}

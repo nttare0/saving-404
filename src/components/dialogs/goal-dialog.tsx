@@ -100,8 +100,8 @@ export function GoalDialog({
         <form onSubmit={submit} className="flex max-h-[94dvh] flex-col">
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/20 sm:hidden" />
 
-          <DialogHeader className="shrink-0 border-b border-border/60 px-5 py-4 text-left">
-            <DialogTitle className="flex items-start gap-2.5 pr-7 text-[17px] leading-snug tracking-[-0.02em]">
+          <DialogHeader className="shrink-0 px-5 py-4 text-left">
+            <DialogTitle className="flex items-start gap-2.5 pr-7 text-[18px] leading-snug tracking-[-0.02em]">
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <PiggyBank className="size-4" />
               </span>
@@ -109,7 +109,7 @@ export function GoalDialog({
             </DialogTitle>
             <DialogDescription>
               {step === 1
-                ? "Step 1 of 2 · Pick an amount. You can start small."
+                ? "Step 1 of 2 · Enter an amount."
                 : "Step 2 of 2 · Choose the goal you are saving for."}
             </DialogDescription>
           </DialogHeader>
@@ -118,7 +118,7 @@ export function GoalDialog({
             {step === 1 ? (
               <div className="space-y-4">
                 <div className="hidden sm:block">
-                  <Label htmlFor="goal-amount" className="text-[12px]">
+                  <Label htmlFor="goal-amount" className="text-[13px]">
                     Amount
                   </Label>
                   <MoneyInput
@@ -126,12 +126,11 @@ export function GoalDialog({
                     size="large"
                     value={amount}
                     onValueChange={setAmount}
-                    autoFocus
                   />
                 </div>
 
                 <div className="rounded-2xl border border-primary/15 bg-primary/[0.04] px-4 py-4 text-center sm:hidden">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Amount to save
                   </p>
                   <p
@@ -144,7 +143,7 @@ export function GoalDialog({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Quick amounts">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Quick amounts">
                   {quickAmounts.map((value) => {
                     const selected = entered === value
                     return (
@@ -155,7 +154,7 @@ export function GoalDialog({
                         onClick={() => setAmount(value)}
                         aria-pressed={selected}
                         className={cn(
-                          "num h-10 rounded-xl px-1 text-[10.5px]",
+                          "num h-11 rounded-xl px-1 text-[13px]",
                           selected && "border-primary/30 bg-primary/[0.06] text-primary",
                         )}
                       >
@@ -185,7 +184,7 @@ export function GoalDialog({
                   ))}
                 </div>
 
-                <p className="text-center text-[10.5px] leading-relaxed text-muted-foreground">
+                <p className="text-center text-xs leading-relaxed text-muted-foreground">
                   <span className="sm:hidden">Tap a quick amount or use the keys.</span>
                   <span className="hidden sm:inline">Type an amount or pick a quick one.</span>{" "}
                   Even RWF 1,000 counts.
@@ -202,12 +201,12 @@ export function GoalDialog({
                     <ArrowLeft className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[9.5px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <span className="block text-xs text-muted-foreground">
                       You are saving
                     </span>
                     <span className="num block text-[15px] font-semibold">{formatMoney(entered)}</span>
                   </span>
-                  <span className="text-[10.5px] font-medium text-primary">Change</span>
+                  <span className="text-xs font-medium text-primary">Change</span>
                 </button>
 
                 <div className="space-y-1.5" role="group" aria-label="Savings goal">
@@ -244,8 +243,8 @@ export function GoalDialog({
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="truncate text-[12.5px] font-medium">{item.name}</span>
-                            <span className="num shrink-0 text-[10px] text-muted-foreground">
+                            <span className="truncate text-[13px] font-medium">{item.name}</span>
+                            <span className="num shrink-0 text-xs text-muted-foreground">
                               {Math.round(pct)}%
                             </span>
                           </span>
@@ -263,12 +262,12 @@ export function GoalDialog({
                                 style={{ width: `${Math.min(100, pct)}%` }}
                               />
                             </span>
-                            <span className="num shrink-0 text-[9.5px] text-muted-foreground">
+                            <span className="num shrink-0 text-xs text-muted-foreground">
                               {formatCompactMoney(item.saved)} of{" "}
                               {formatCompactMoney(item.target).replace("RWF ", "")}
                             </span>
                           </span>
-                          <span className="mt-0.5 block text-[9.5px] text-muted-foreground">
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
                             {done ? "Goal reached" : `${formatCompactMoney(toGo)} to go`}
                           </span>
                         </span>
@@ -286,27 +285,27 @@ export function GoalDialog({
                 </div>
 
                 {!goal ? (
-                  <p className="rounded-lg bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground">
+                  <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                     Pick a goal to continue.
                   </p>
                 ) : goal && remaining === 0 ? (
-                  <p className="rounded-lg bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground">
+                  <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                     This goal is already funded. Choose another one.
                   </p>
                 ) : tooMuch && goal ? (
-                  <div className="rounded-lg bg-rose-500/10 px-3 py-2 text-[11px] text-rose-700 dark:text-rose-300">
+                  <div className="rounded-lg bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
                     <p>This goal only needs {formatMoney(remaining)} more.</p>
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => setAmount(remaining)}
-                      className="mt-2 h-10 w-full rounded-lg bg-card text-[11.5px]"
+                      className="mt-2 h-10 w-full rounded-lg bg-card text-[13px]"
                     >
                       Use {formatMoney(remaining)} instead
                     </Button>
                   </div>
                 ) : goal ? (
-                  <div className="rounded-lg bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+                  <div className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                     After saving, this goal will be{" "}
                     <span className="num font-medium text-foreground">{Math.round(nextPct)}%</span> funded.
                   </div>
@@ -322,7 +321,7 @@ export function GoalDialog({
                   type="button"
                   variant="ghost"
                   onClick={() => onOpenChange(false)}
-                  className="h-11 w-full sm:h-9 sm:w-auto"
+                  className="h-11 w-full sm:h-10 sm:w-auto"
                 >
                   Cancel
                 </Button>
@@ -330,7 +329,7 @@ export function GoalDialog({
                   type="button"
                   onClick={() => setStep(2)}
                   disabled={entered <= 0}
-                  className="h-11 w-full sm:h-9 sm:w-auto"
+                  className="h-11 w-full sm:h-10 sm:w-auto"
                 >
                   Next
                   <ArrowRight className="size-4" />
@@ -342,12 +341,12 @@ export function GoalDialog({
                   type="button"
                   variant="ghost"
                   onClick={() => setStep(1)}
-                  className="h-11 w-full sm:h-9 sm:w-auto"
+                  className="h-11 w-full sm:h-10 sm:w-auto"
                 >
                   <ArrowLeft className="size-4" />
                   Back
                 </Button>
-                <Button type="submit" disabled={!canSave} className="h-11 w-full sm:h-9 sm:w-auto">
+                <Button type="submit" disabled={!canSave} className="h-11 w-full sm:h-10 sm:w-auto">
                   {entered > 0 ? `Save ${formatMoney(entered)}` : "Save money"}
                 </Button>
               </>

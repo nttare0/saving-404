@@ -46,7 +46,7 @@ export function MoneyInput({
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute top-1/2 -translate-y-1/2 font-medium text-muted-foreground",
-          large ? "left-4 text-[13px]" : "left-3.5 text-[11px]",
+          large ? "left-4 text-sm" : "left-3.5 text-xs",
         )}
       >
         RWF
@@ -77,7 +77,7 @@ export function MoneyInput({
         className={cn(
           "num border-input bg-background font-semibold tracking-[-0.01em] placeholder:font-medium placeholder:text-muted-foreground/60",
           large
-            ? "h-16 rounded-xl pl-16 pr-4 text-[26px]"
+            ? "h-16 rounded-xl pl-16 pr-4 text-[28px]"
             : "h-11 rounded-lg pl-12 pr-3 text-[15px]",
           className,
         )}

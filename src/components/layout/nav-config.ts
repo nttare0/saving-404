@@ -19,9 +19,9 @@ export type NavItem = {
 }
 
 const personalNav: NavItem[] = [
-  { label: "Home", to: "/", icon: LayoutDashboard, end: true, description: "Your money at a glance" },
-  { label: "My savings", to: "/vault", icon: PiggyBank, description: "Personal savings and goals" },
-  { label: "Budget", to: "/budget", icon: WalletCards, description: "Limits, leftovers and spending" },
+  { label: "Home", to: "/", icon: LayoutDashboard, end: true, description: "Savings, budget and recent deposits" },
+  { label: "Savings", to: "/vault", icon: PiggyBank, description: "Goals and deposits" },
+  { label: "Budget", to: "/budget", icon: WalletCards, description: "Limits and spending" },
 ]
 
 const sharedNav: NavItem[] = [
@@ -32,7 +32,7 @@ const sharedNav: NavItem[] = [
 export const primaryNav: NavItem[] = GROUP_SAVING_ENABLED ? [...personalNav, ...sharedNav] : personalNav
 
 export const secondaryNav: NavItem[] = [
-  { label: "Settings", to: "/settings", icon: Settings2, description: "Profile and preferences" },
+  { label: "Settings", to: "/settings", icon: Settings2, description: "Profile, theme and data" },
 ]
 
 export const allNav = [...primaryNav, ...secondaryNav]
