@@ -22,6 +22,7 @@ import {
   type VaultEntry,
   type Workspace,
   loanTotalDue,
+  memberTones,
   emptyWorkspace,
 } from "@/lib/data"
 import { AuthLoading } from "@/components/auth/auth-loading"
@@ -158,6 +159,17 @@ function looksLikeWorkspace(value: unknown): value is Workspace {
   return true
 }
 
+const legacyTones: Record<string, Member["tone"]> = { violet: "blue", indigo: "cyan" }
+
+function normalizeTone(tone: string): Member["tone"] {
+  if (legacyTones[tone]) return legacyTones[tone]
+  return memberTones.includes(tone as Member["tone"]) ? (tone as Member["tone"]) : "blue"
+}
+
+function normalizeCircleColor(color: string) {
+  return color === "violet" || color === "indigo" ? "blue" : color
+}
+
 function normalizeWorkspace(parsed: Workspace): Workspace {
   // Older workspaces kept savings as budget categories. Savings now live on the
   // goals ledger, so fold the old caps into a single monthly target and drop the
@@ -181,6 +193,11 @@ function normalizeWorkspace(parsed: Workspace): Workspace {
       savingsTarget: savingsTarget || Math.round((parsed.budget.monthlyIncome * 0.2) / 1000) * 1000,
       categories,
     },
+    members: parsed.members.map((member) => ({ ...member, tone: normalizeTone(member.tone) })),
+    circles: parsed.circles.map((circle) => ({
+      ...circle,
+      color: normalizeCircleColor(circle.color),
+    })),
     vault: parsed.vault ?? emptyWorkspace.vault,
     vaultLog: parsed.vaultLog ?? emptyWorkspace.vaultLog,
     expenses: parsed.expenses ?? [],
@@ -324,7 +341,7 @@ function makeId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`
 }
 
-const tones: Member["tone"][] = ["violet", "blue", "teal", "amber", "rose", "slate", "indigo", "emerald"]
+const tones: Member["tone"][] = [...memberTones]
 
 function cloudErrorMessage(message: string) {
   const lower = message.toLowerCase()
@@ -811,7 +828,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         contribution: Math.max(0, Math.round(input.contribution)),
         memberIds: input.memberIds,
         adminId: input.memberIds[0] ?? "",
-        color: ["violet", "blue", "emerald", "amber"][current.circles.length % 4],
+        color: ["blue", "teal", "emerald", "amber"][current.circles.length % 4],
         startedAt: now.toISOString(),
         cycles: [
           {
