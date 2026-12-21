@@ -1,5 +1,4 @@
 import {
-  HandCoins,
   LayoutDashboard,
   Settings2,
   PiggyBank,
@@ -27,9 +26,8 @@ export const personalNav: NavItem[] = [
 ]
 
 export const groupNav: NavItem[] = [
-  { label: "Group saving", shortLabel: "Group", to: "/group", icon: Users, description: "Circles, contributions and payouts", group: "shared" },
+  { label: "Group saving", shortLabel: "Group", to: "/group", icon: Users, description: "Circles, contributions, payouts and loans", group: "shared" },
   { label: "Circles", to: "/circles", icon: UsersRound, description: "Each circle and its members", group: "shared" },
-  { label: "Loans", to: "/loans", icon: HandCoins, description: "Lending, interest and repayments", group: "shared" },
 ]
 
 export const primaryNav: NavItem[] = GROUP_SAVING_ENABLED

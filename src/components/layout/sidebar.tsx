@@ -26,7 +26,7 @@ export function Sidebar() {
   const { workspace } = useWorkspace()
   const { user } = useAuth()
   const location = useLocation()
-  const isGroupRoute = ["/group", "/circles", "/loans"].some(
+  const isGroupRoute = ["/group", "/circles"].some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
   )
   const groupTotals = workspaceTotals(workspace)
