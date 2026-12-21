@@ -8,7 +8,6 @@ import { RouteEffects } from "@/components/layout/route-effects"
 import { OverviewPage } from "@/pages/overview"
 import { CirclesPage } from "@/pages/circles"
 import { CircleDetailPage } from "@/pages/circle-detail"
-import { LoansPage } from "@/pages/loans"
 import { GroupPage } from "@/pages/group"
 import { JoinGroupPage } from "@/pages/join-group"
 import { BudgetPage } from "@/pages/budget"
@@ -30,7 +29,7 @@ export function AppRoutes() {
               <Route path="circles" element={<CirclesPage />} />
               <Route path="circles/:circleId" element={<CircleDetailPage />} />
               <Route path="join/:code" element={<JoinGroupPage />} />
-              <Route path="loans" element={<LoansPage />} />
+              <Route path="loans" element={<Navigate to="/group" replace />} />
             </>
           ) : (
             <>

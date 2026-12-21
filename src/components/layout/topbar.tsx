@@ -22,7 +22,7 @@ export function Topbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [addMoneyOpen, setAddMoneyOpen] = useState(false)
   const [circleOpen, setCircleOpen] = useState(false)
-  const isGroupRoute = ["/group", "/circles", "/loans"].some(
+  const isGroupRoute = ["/group", "/circles"].some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
   )
 
@@ -69,7 +69,7 @@ export function Topbar() {
           </div>
 
           {isGroupRoute ? (
-            location.pathname.startsWith("/loans") || workspace.circles.length === 0 ? null : (
+            workspace.circles.length === 0 ? null : (
               <Button
                 onClick={() => setCircleOpen(true)}
                 className="ml-0.5 hidden h-9 rounded-md px-3.5 lg:inline-flex"

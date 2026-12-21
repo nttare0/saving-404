@@ -24,6 +24,7 @@ export type PdfSectionId =
   | "savings"
   | "budget"
   | "loans"
+  | "group"
   | "members"
   | "contributions"
   | "payouts"
@@ -55,7 +56,7 @@ const PERSONAL_DEFAULT_SECTIONS: PdfSectionId[] = [
   "goals",
   "savings",
   "budget",
-  "loans",
+  "group",
 ]
 
 const CIRCLE_DEFAULT_SECTIONS: PdfSectionId[] = [
@@ -139,7 +140,6 @@ export function pdfSectionOptions(workspace: Workspace, scope: PdfScope): PdfSec
   }
 
   const goalsSaved = workspace.goals.reduce((total, goal) => total + goal.saved, 0)
-  const personalLoans = workspace.loans.filter((loan) => !loan.circleId)
   return [
     {
       id: "summary",
@@ -167,9 +167,9 @@ export function pdfSectionOptions(workspace: Workspace, scope: PdfScope): PdfSec
       description: `${workspace.budget.categories.length} categories · ${workspace.expenses.length} expenses`,
     },
     {
-      id: "loans",
-      label: "Personal loans",
-      description: `${personalLoans.length} ${personalLoans.length === 1 ? "loan" : "loans"}`,
+      id: "group",
+      label: "Group saving",
+      description: `${workspace.circles.length} ${workspace.circles.length === 1 ? "circle" : "circles"} · ${workspace.loans.length} ${workspace.loans.length === 1 ? "loan" : "loans"}`,
     },
   ]
 }
@@ -234,12 +234,11 @@ export async function createBackupPdf(options: BackupPdfOptions): Promise<Backup
   if (selected.has("goals")) writeGoals(pdf, workspace)
   if (selected.has("savings")) writeSavings(pdf, workspace)
   if (selected.has("budget")) writeBudget(pdf, workspace)
-  if (selected.has("loans")) {
-    writeLoans(pdf, workspace, circle)
-  }
   if (circle && selected.has("members")) writeMembers(pdf, workspace, circle)
   if (circle && selected.has("contributions")) writeContributions(pdf, workspace, circle)
   if (circle && selected.has("payouts")) writePayouts(pdf, workspace, circle)
+  if (circle && selected.has("loans")) writeLoans(pdf, workspace, circle)
+  if (!circle && selected.has("group")) writeGroupSaving(pdf, workspace)
 
   pdf.finish()
   const blob = doc.output("blob")
@@ -402,6 +401,14 @@ class PdfWriter {
     this.y += 5.2
   }
 
+  subheading(label: string) {
+    this.ensure(12)
+    this.y += 2.4
+    setFont(this.doc, 7.2, "bold", GREEN_INK)
+    this.doc.text(pdfText(label.toUpperCase()), MARGIN, this.y)
+    this.y += 4.8
+  }
+
   paragraph(value: string) {
     const doc = this.doc
     setFont(doc, 8.1, "normal", MUTED)
@@ -547,8 +554,8 @@ function writePersonalSummary(pdf: PdfWriter, workspace: Workspace) {
     workspace.budget.monthlyIncome,
     workspace.budget.savingsTarget,
   )
-  const personalLoans = loanRows(workspace.loans.filter((loan) => !loan.circleId))
-  const outstanding = personalLoans.reduce((total, loan) => total + loan.outstanding, 0)
+  const groupLoans = loanRows(workspace.loans)
+  const outstanding = groupLoans.reduce((total, loan) => total + loan.outstanding, 0)
 
   pdf.heading("Summary")
   pdf.stats([
@@ -572,7 +579,7 @@ function writePersonalSummary(pdf: PdfWriter, workspace: Workspace) {
     {
       label: "Outstanding loans",
       value: formatMoney(outstanding),
-      note: `${personalLoans.filter((loan) => loan.status !== "settled").length} active`,
+      note: `${groupLoans.filter((loan) => loan.status !== "settled").length} active`,
     },
   ])
   if (vault.target > 0) {
@@ -717,13 +724,9 @@ function writeBudget(pdf: PdfWriter, workspace: Workspace) {
   )
 }
 
-function writeLoans(pdf: PdfWriter, workspace: Workspace, circle?: Circle) {
-  pdf.heading(circle ? "Circle loans" : "Personal loans")
-  const loans = loanRows(
-    workspace.loans.filter((loan) =>
-      circle ? loan.circleId === circle.id : !loan.circleId,
-    ),
-  )
+function writeLoans(pdf: PdfWriter, workspace: Workspace, circle: Circle) {
+  pdf.heading("Circle loans")
+  const loans = loanRows(workspace.loans.filter((loan) => loan.circleId === circle.id))
   pdf.table(
     [
       { label: "Borrower", width: 22 },
@@ -743,7 +746,68 @@ function writeLoans(pdf: PdfWriter, workspace: Workspace, circle?: Circle) {
         loanStatus(loan),
       ],
     })),
-    circle ? "No loans recorded for this circle." : "No personal loans recorded.",
+    "No loans recorded for this circle.",
+  )
+}
+
+/** Personal statement: circles and their loans kept together in one group block. */
+function writeGroupSaving(pdf: PdfWriter, workspace: Workspace) {
+  pdf.heading("Group saving")
+  pdf.paragraph(
+    "Circles you save with, and the loans recorded against them. Lending always comes from a circle, never from personal savings.",
+  )
+
+  pdf.subheading("Circles")
+  const circles = workspace.circles.map((circle) => circleStats(workspace, circle))
+  pdf.table(
+    [
+      { label: "Circle", width: 34 },
+      { label: "Members", width: 20, align: "right" },
+      { label: "Contribution", width: 30, align: "right" },
+      { label: "Collected", width: 26, align: "right" },
+      { label: "Next payout", width: 26, align: "right" },
+      { label: "Progress", width: 20, align: "right" },
+    ],
+    circles.map((item) => ({
+      cells: [
+        item.circle.name,
+        `${item.paidMembers}/${item.memberCount} paid`,
+        `${formatMoney(item.circle.contribution)} ${item.circle.cadence === "weekly" ? "weekly" : "monthly"}`,
+        formatMoney(item.totalContributed),
+        item.nextPayout ? formatDate(item.nextPayout.date, "short") : "-",
+        `${Math.round(item.progress)}%`,
+      ],
+    })),
+    "No circles joined yet.",
+  )
+
+  pdf.subheading("Loans")
+  const loans = loanRows(workspace.loans)
+  pdf.table(
+    [
+      { label: "Borrower", width: 20 },
+      { label: "Circle", width: 24 },
+      { label: "Purpose", width: 26 },
+      { label: "Principal", width: 16, align: "right" },
+      { label: "Outstanding", width: 17, align: "right" },
+      { label: "Due", width: 16, align: "right" },
+      { label: "Status", width: 12, align: "right" },
+    ],
+    loans.map((loan) => {
+      const circle = workspace.circles.find((item) => item.id === loan.circleId)
+      return {
+        cells: [
+          loan.borrowerName,
+          circle?.name ?? "-",
+          loan.purpose,
+          formatMoney(loan.principal),
+          formatMoney(loan.outstanding),
+          formatDate(loan.dueAt, "long"),
+          loanStatus(loan),
+        ],
+      }
+    }),
+    "No group loans recorded.",
   )
 }
 

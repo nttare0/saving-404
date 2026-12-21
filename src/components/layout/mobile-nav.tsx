@@ -50,7 +50,7 @@ export function MobileNav() {
   const [saveOpen, setSaveOpen] = useState(false)
   const [circleOpen, setCircleOpen] = useState(false)
 
-  const isGroupRoute = ["/group", "/circles", "/loans"].some(
+  const isGroupRoute = ["/group", "/circles"].some(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
   )
   const groupEnabled = GROUP_SAVING_ENABLED
