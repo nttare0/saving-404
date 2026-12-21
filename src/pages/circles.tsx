@@ -15,6 +15,9 @@ import { useWorkspace } from "@/store/workspace"
 import { workspaceTotals } from "@/lib/analytics"
 import { formatDate, formatMoney } from "@/lib/format"
 
+const joinButtonClass =
+  "h-9 gap-1.5 rounded-lg border-emerald-500/25 bg-emerald-500/[0.045] text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-200"
+
 export function CirclesPage() {
   const { workspace } = useWorkspace()
   const [open, setOpen] = useState(false)
@@ -34,11 +37,7 @@ export function CirclesPage() {
         description="Shared pots with clear contribution rules, member balances, loans and rotating payouts."
         actions={
           <>
-            <Button
-              variant="outline"
-              className="h-9 gap-1.5 rounded-lg"
-              onClick={() => setJoinOpen(true)}
-            >
+            <Button variant="outline" className={joinButtonClass} onClick={() => setJoinOpen(true)}>
               <KeyRound className="size-4" />
               Join a group
             </Button>
@@ -88,7 +87,7 @@ export function CirclesPage() {
               <Plus className="size-4" />
               Start a circle
             </Button>
-            <Button variant="outline" className="h-9 gap-1.5" onClick={() => setJoinOpen(true)}>
+            <Button variant="outline" className={joinButtonClass} onClick={() => setJoinOpen(true)}>
               <KeyRound className="size-4" />
               Join with a code
             </Button>
@@ -102,7 +101,11 @@ export function CirclesPage() {
               <Link
                 key={circle.id}
                 to={`/circles/${circle.id}`}
-                className="group flex flex-col rounded-2xl border border-border/80 bg-card p-4 transition-colors hover:border-primary/25 hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:p-5"
+                className={`group flex flex-col rounded-2xl border bg-card p-4 transition-colors hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:p-5 ${
+                  circle.sharedGroupId
+                    ? "border-emerald-500/25 hover:border-emerald-500/40"
+                    : "border-border/80 hover:border-primary/25"
+                }`}
               >
                 <div className="flex items-start gap-3">
                   <CircleMark color={circle.color} />
@@ -113,7 +116,7 @@ export function CirclesPage() {
                         {circle.status === "active" ? "Active" : "Forming"}
                       </StatusBadge>
                       {circle.sharedGroupId ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/[0.08] px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                           <Link2 className="size-3" />
                           Shared
                         </span>

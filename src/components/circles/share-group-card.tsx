@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button"
 import type { Circle } from "@/lib/data"
 import { useWorkspace } from "@/store/workspace"
 
+const emeraldButton =
+  "bg-emerald-600 text-white shadow-none hover:bg-emerald-700 focus-visible:ring-emerald-500/40 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
+const emeraldGhost =
+  "text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-200"
+
 function copyText(value: string) {
   if (typeof navigator === "undefined" || !navigator.clipboard) {
     return Promise.reject(new Error("Clipboard unavailable"))
@@ -76,41 +81,48 @@ export function ShareGroupCard({ circle }: { circle: Circle }) {
 
   if (!shared) {
     return (
-      <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <UserPlus className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">Invite people to this circle</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Create a short join code. Anyone with an account can use it to open this circle&apos;s
-              shared ledger — no approval needed.
-            </p>
-            {error ? (
-              <p role="alert" className="mt-2 text-xs font-medium text-destructive">
-                {error}
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+              <UserPlus className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-medium">Invite people to this circle</p>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  No approval
+                </span>
+              </div>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                Create a short code anyone can use to open this circle&apos;s shared ledger. Your
+                goal, budget and other circles stay private.
               </p>
-            ) : null}
+              {error ? (
+                <p role="alert" className="mt-2 text-xs font-medium text-destructive">
+                  {error}
+                </p>
+              ) : null}
+            </div>
           </div>
+          <Button className={`h-10 shrink-0 gap-1.5 ${emeraldButton}`} onClick={createCode} disabled={busy}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />}
+            {busy ? "Creating code…" : "Create a join code"}
+          </Button>
         </div>
-        <Button className="mt-3 h-10 gap-1.5" onClick={createCode} disabled={busy}>
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />}
-          {busy ? "Creating code…" : "Create a join code"}
-        </Button>
       </div>
     )
   }
 
   return (
-    <div className="rounded-2xl border border-primary/20 bg-primary/[0.035] p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="overflow-hidden rounded-2xl border border-emerald-500/20 bg-card">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-emerald-500/15 bg-emerald-500/[0.045] px-4 py-3.5 sm:px-5">
         <div className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
             <UsersRound className="size-4" />
           </span>
           <div>
-            <p className="text-sm font-medium">Anyone with this code can join</p>
+            <p className="text-sm font-medium">Invite link is open</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {typeof circle.sharedMemberCount === "number"
                 ? `${circle.sharedMemberCount} ${circle.sharedMemberCount === 1 ? "account can" : "accounts can"} open this group`
@@ -129,38 +141,46 @@ export function ShareGroupCard({ circle }: { circle: Circle }) {
         </Button>
       </div>
 
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <code className="flex h-11 flex-1 items-center justify-center rounded-xl border border-primary/20 bg-card px-3 font-mono text-[20px] font-semibold tracking-[0.2em]">
-          {code}
-        </code>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            className="h-11 flex-1 gap-1.5 sm:flex-none"
-            onClick={() => copy(code ?? "", "code")}
-          >
-            {copied === "code" ? <Check className="size-4" /> : <Copy className="size-4" />}
-            {copied === "code" ? "Copied" : "Copy code"}
-          </Button>
-          <Button className="h-11 flex-1 gap-1.5 sm:flex-none" onClick={shareLink}>
+      <div className="space-y-3 p-4 sm:p-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-dashed border-emerald-500/35 bg-emerald-500/[0.04] px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-emerald-700/80 dark:text-emerald-300/80">
+                Join code
+              </p>
+              <code className="mt-0.5 block truncate font-mono text-[19px] font-semibold tracking-[0.18em] text-emerald-900 dark:text-emerald-100">
+                {code}
+              </code>
+            </div>
+            <Button
+              variant="ghost"
+              className={`h-9 shrink-0 gap-1.5 rounded-lg px-2.5 text-xs ${emeraldGhost}`}
+              onClick={() => copy(code ?? "", "code")}
+            >
+              {copied === "code" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              {copied === "code" ? "Copied" : "Copy"}
+            </Button>
+          </div>
+          <Button className={`h-auto min-h-11 flex-1 gap-1.5 sm:flex-none ${emeraldButton}`} onClick={shareLink}>
             <Share2 className="size-4" />
             Share link
           </Button>
         </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/30 px-3.5 py-2.5">
+          <span className="truncate font-mono text-xs text-muted-foreground">{link}</span>
+          <button
+            type="button"
+            onClick={() => copy(link, "link")}
+            className={`shrink-0 rounded text-xs font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${emeraldGhost}`}
+          >
+            {copied === "link" ? "Link copied" : "Copy invite link"}
+          </button>
+        </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="truncate font-mono">{link}</span>
-        <button
-          type="button"
-          onClick={() => copy(link, "link")}
-          className="rounded font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-        >
-          {copied === "link" ? "Link copied" : "Copy invite link"}
-        </button>
-      </div>
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+        <p role="alert" className="px-4 pb-4 text-xs font-medium text-amber-700 dark:text-amber-300 sm:px-5">
           {error}
         </p>
       ) : null}

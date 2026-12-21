@@ -15,6 +15,9 @@ import { useWorkspace } from "@/store/workspace"
 import { loanRows, workspaceTotals } from "@/lib/analytics"
 import { formatDate, formatMoney } from "@/lib/format"
 
+const joinButtonClass =
+  "h-9 gap-1.5 rounded-lg border-emerald-500/25 bg-emerald-500/[0.045] text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-200"
+
 export function GroupPage() {
   const { workspace } = useWorkspace()
   const [circleOpen, setCircleOpen] = useState(false)
@@ -41,11 +44,7 @@ export function GroupPage() {
         description="Circles, contributions, payouts and group loans. Kept separate from your personal goals and budget."
         actions={
           <>
-            <Button
-              variant="outline"
-              className="h-9 gap-1.5 rounded-lg"
-              onClick={() => setJoinOpen(true)}
-            >
+            <Button variant="outline" className={joinButtonClass} onClick={() => setJoinOpen(true)}>
               <KeyRound className="size-4" />
               Join a group
             </Button>
@@ -110,7 +109,7 @@ export function GroupPage() {
                   <Plus className="size-4" />
                   Start a circle
                 </Button>
-                <Button variant="outline" className="h-9 gap-1.5" onClick={() => setJoinOpen(true)}>
+                <Button variant="outline" className={joinButtonClass} onClick={() => setJoinOpen(true)}>
                   <KeyRound className="size-4" />
                   Join with a code
                 </Button>

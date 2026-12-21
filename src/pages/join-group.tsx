@@ -49,7 +49,7 @@ export function JoinGroupPage() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md items-center">
       <div className="w-full rounded-2xl border border-border/80 bg-card p-6 text-center sm:p-8">
-        <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
           <UsersRound className="size-5" />
         </span>
 
@@ -70,7 +70,7 @@ export function JoinGroupPage() {
               {error}
             </p>
             <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
-              <Button className="h-10 gap-1.5" onClick={() => void join()}>
+              <Button className="h-10 gap-1.5 bg-emerald-600 text-white shadow-none hover:bg-emerald-700 focus-visible:ring-emerald-500/40 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400" onClick={() => void join()}>
                 Try again
                 <ArrowRight className="size-4" />
               </Button>
