@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
-  Check,
   CloudOff,
   Download,
   Loader2,
@@ -34,31 +33,9 @@ import {
 import { cn } from "@/lib/utils"
 
 const themeOptions = [
-  {
-    value: "light" as const,
-    label: "Light",
-    icon: Sun,
-    preview: "bg-white border-zinc-200",
-    bar: "bg-zinc-200",
-    accent: "bg-blue-600",
-  },
-  {
-    value: "dark" as const,
-    label: "Dark",
-    icon: Moon,
-    preview: "bg-zinc-950 border-zinc-800",
-    bar: "bg-zinc-800",
-    accent: "bg-blue-400",
-  },
-  {
-    value: "system" as const,
-    label: "System",
-    icon: Monitor,
-    preview:
-      "bg-[linear-gradient(115deg,#ffffff_0%,#ffffff_49%,#18181b_50%,#18181b_100%)] border-zinc-300 dark:border-zinc-700",
-    bar: "bg-zinc-300 dark:bg-zinc-700",
-    accent: "bg-blue-600",
-  },
+  { value: "light" as const, label: "Light", icon: Sun },
+  { value: "dark" as const, label: "Dark", icon: Moon },
+  { value: "system" as const, label: "System", icon: Monitor },
 ]
 
 export function SettingsPage() {
@@ -236,8 +213,12 @@ export function SettingsPage() {
             </form>
           </Panel>
 
-          <Panel title="Appearance">
-            <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Theme">
+          <Panel title="Appearance" description="Light, dark, or follow your device.">
+            <div
+              className="grid grid-cols-3 gap-1 rounded-lg border border-border/70 bg-muted/40 p-1"
+              role="group"
+              aria-label="Theme"
+            >
               {themeOptions.map((option) => {
                 const selected = theme === option.value
                 return (
@@ -247,29 +228,22 @@ export function SettingsPage() {
                     aria-pressed={selected}
                     onClick={() => setTheme(option.value)}
                     className={cn(
-                      "rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-                      selected ? "border-primary/35 bg-primary/[0.04]" : "border-border/70 hover:border-border",
+                      "inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                      selected
+                        ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    <span className={cn("block h-[58px] overflow-hidden rounded-lg border p-2", option.preview)}>
-                      <span className="flex items-center gap-1">
-                        <span className={cn("h-1.5 w-8 rounded-full", option.bar)} />
-                        <span className={cn("ml-auto h-1.5 w-1.5 rounded-full", option.accent)} />
-                      </span>
-                      <span className={cn("mt-2 block h-1.5 w-12 rounded-full", option.bar)} />
-                      <span className={cn("mt-1.5 block h-3 w-full rounded", option.bar, "opacity-60")} />
-                    </span>
-                    <span className="mt-2.5 flex items-center gap-1.5">
-                      <option.icon className="size-4 text-muted-foreground" />
-                      <span className="text-sm font-medium">{option.label}</span>
-                      {selected ? <Check className="ml-auto size-4 text-primary" /> : null}
-                    </span>
+                    <option.icon className="size-4" aria-hidden="true" />
+                    {option.label}
                   </button>
                 )
               })}
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              {theme === "system" ? `Following your device (${resolvedTheme}).` : "Applies to this browser."}
+            <p className="mt-2.5 text-xs text-muted-foreground">
+              {theme === "system"
+                ? `Following your device — currently ${resolvedTheme}.`
+                : `Always ${theme}. Applies to this browser.`}
             </p>
           </Panel>
         </div>

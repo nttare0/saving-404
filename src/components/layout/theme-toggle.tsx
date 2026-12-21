@@ -1,55 +1,40 @@
-import { Monitor, Moon, Sun } from "lucide-react"
+import { Moon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
-const options = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-] as const
-
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, resolvedTheme, setTheme } = useTheme()
+  const { resolvedTheme, toggleTheme } = useTheme()
+  const dark = resolvedTheme === "dark"
+  const label = dark ? "Switch to light theme" : "Switch to dark theme"
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn("size-9 rounded-lg text-muted-foreground hover:text-foreground", className)}
-          aria-label="Change theme"
-        >
-          {resolvedTheme === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40 rounded-xl">
-        <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-          Appearance
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {options.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            onClick={() => setTheme(option.value)}
-            className="gap-2 text-sm"
-          >
-            <option.icon className="size-4 text-muted-foreground" />
-            {option.label}
-            {theme === option.value ? (
-              <span className="ml-auto size-1.5 rounded-full bg-primary" aria-label="Selected" />
-            ) : null}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={toggleTheme}
+      className={cn(
+        "relative size-9 rounded-lg text-muted-foreground hover:text-foreground",
+        className,
+      )}
+      aria-label={label}
+      title={label}
+    >
+      <Sun
+        aria-hidden="true"
+        className={cn(
+          "size-4 transition-transform duration-300",
+          dark ? "rotate-90 scale-0" : "rotate-0 scale-100",
+        )}
+      />
+      <Moon
+        aria-hidden="true"
+        className={cn(
+          "absolute size-4 transition-transform duration-300",
+          dark ? "rotate-0 scale-100" : "-rotate-90 scale-0",
+        )}
+      />
+    </Button>
   )
 }
