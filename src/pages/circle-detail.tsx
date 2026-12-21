@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  FileDown,
   HandCoins,
   Plus,
   ReceiptText,
@@ -25,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { BackupPdfDialog } from "@/components/dialogs/backup-pdf-dialog"
 import { ContributionDialog } from "@/components/dialogs/contribution-dialog"
 import { LoanDialog } from "@/components/dialogs/loan-dialog"
 import { RepaymentDialog } from "@/components/dialogs/repayment-dialog"
@@ -50,6 +52,7 @@ export function CircleDetailPage() {
   const { circleId } = useParams()
   const { workspace } = useWorkspace()
   const [contributionOpen, setContributionOpen] = useState(false)
+  const [pdfOpen, setPdfOpen] = useState(false)
   const [contributionMember, setContributionMember] = useState<string | undefined>()
   const [loanOpen, setLoanOpen] = useState(false)
   const [repaymentLoan, setRepaymentLoan] = useState<LoanRow | null>(null)
@@ -132,6 +135,10 @@ export function CircleDetailPage() {
         description={circle.purpose}
         actions={
           <>
+            <Button variant="outline" className="h-9 gap-1.5 rounded-lg" onClick={() => setPdfOpen(true)}>
+              <FileDown className="size-4" />
+              PDF statement
+            </Button>
             <Button variant="outline" className="h-9 gap-1.5 rounded-lg" onClick={() => setLoanOpen(true)}>
               <HandCoins className="size-4" />
               Give a loan
@@ -499,6 +506,7 @@ export function CircleDetailPage() {
         </TabsContent>
       </Tabs>
 
+      <BackupPdfDialog open={pdfOpen} onOpenChange={setPdfOpen} defaultCircleId={circle.id} />
       <ContributionDialog
         open={contributionOpen}
         onOpenChange={(open) => {
