@@ -15,6 +15,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useWorkspace } from "@/store/workspace"
 
+const emeraldButton =
+  "bg-emerald-600 text-white shadow-none hover:bg-emerald-700 focus-visible:ring-emerald-500/40 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
+
 export function JoinGroupDialog({
   open,
   onOpenChange,
@@ -65,7 +68,7 @@ export function JoinGroupDialog({
         <form onSubmit={submit}>
           <DialogHeader className="border-b border-border/60 px-5 py-4 text-left">
             <DialogTitle className="flex items-center gap-2 text-[17px] tracking-[-0.02em]">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
                 <KeyRound className="size-4" />
               </span>
               Join a group
@@ -92,7 +95,7 @@ export function JoinGroupDialog({
                 spellCheck={false}
                 maxLength={12}
                 aria-describedby={error ? "join-group-error" : "join-group-hint"}
-                className="h-11 text-center font-mono text-lg tracking-[0.18em]"
+                className="h-11 border-emerald-500/25 bg-emerald-500/[0.03] text-center font-mono text-lg tracking-[0.18em] focus-visible:border-emerald-500/50 focus-visible:ring-emerald-500/30"
               />
               <p id="join-group-hint" className="text-xs leading-relaxed text-muted-foreground">
                 It is the short code on the group&apos;s invite card, usually 8 characters.
@@ -109,7 +112,7 @@ export function JoinGroupDialog({
               ) : null}
             </div>
 
-            <div className="rounded-xl border border-border/70 bg-muted/25 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
+            <div className="rounded-xl border border-emerald-500/15 bg-emerald-500/[0.035] px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
               Joining adds the group&apos;s circle and its ledger to your workspace. Your personal
               goals, budget, expenses and other circles stay private.
             </div>
@@ -125,7 +128,7 @@ export function JoinGroupDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" className="h-10 gap-1.5" disabled={!canSubmit}>
+            <Button type="submit" className={`h-10 gap-1.5 ${emeraldButton}`} disabled={!canSubmit}>
               {busy ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
