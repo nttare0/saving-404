@@ -5,6 +5,7 @@ import {
   CloudOff,
   Database,
   Download,
+  FileDown,
   Loader2,
   LogOut,
   Monitor,
@@ -18,6 +19,7 @@ import {
   UserRound,
 } from "lucide-react"
 import { PageHeader } from "@/components/common/page-header"
+import { BackupPdfDialog } from "@/components/dialogs/backup-pdf-dialog"
 import { Panel } from "@/components/common/panel"
 import { ProfileAvatar, profileAvatarSeed } from "@/components/common/profile-avatar"
 import { StatusBadge } from "@/components/common/status-badge"
@@ -62,6 +64,7 @@ export function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [notifications, setNotifications] = useState<NotificationPrefs>(loadNotificationPrefs)
   const [importing, setImporting] = useState(false)
+  const [pdfOpen, setPdfOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [activeSection, setActiveSection] = useState("profile")
   const importRef = useRef<HTMLInputElement>(null)
@@ -473,6 +476,25 @@ export function SettingsPage() {
               description="Back up your workspace, restore a backup, or start fresh."
             >
               <div className="space-y-3">
+                <div className="flex flex-col gap-3 rounded-md border border-primary/20 bg-primary/[0.035] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-2.5">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                      <FileDown className="size-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium">PDF backup</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        Choose goals, spending, loans or a group. Includes your name and a QR code
+                        for easy sharing.
+                      </p>
+                    </div>
+                  </div>
+                  <Button className="h-9 shrink-0 gap-1.5" onClick={() => setPdfOpen(true)}>
+                    <FileDown className="size-4" aria-hidden="true" />
+                    Download PDF
+                  </Button>
+                </div>
+
                 <div className="rounded-md border border-border/60 bg-muted/20 px-3.5 py-3.5">
                   <p className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Saved records</p>
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
@@ -585,6 +607,8 @@ export function SettingsPage() {
           </div>
         </div>
       </div>
+
+      <BackupPdfDialog open={pdfOpen} onOpenChange={setPdfOpen} />
     </div>
   )
 }
