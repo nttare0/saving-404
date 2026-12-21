@@ -14,11 +14,11 @@ import { cn } from "@/lib/utils"
 
 function navClass({ isActive }: { isActive: boolean }) {
   return cn(
-    "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+    "group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70",
     isActive
-      ? "bg-primary/[0.075] font-semibold text-foreground"
-      : "text-muted-foreground hover:bg-card/70 hover:text-foreground",
+      ? "bg-accent font-medium text-foreground"
+      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
   )
 }
 
@@ -51,7 +51,7 @@ export function Sidebar() {
 
       <nav aria-label="Primary" className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-4 pt-1">
         <div className="space-y-1">
-          <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">Personal</p>
+          <p className="px-3 pb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Personal</p>
           {personalNav.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
               {({ isActive }) => (
@@ -72,7 +72,7 @@ export function Sidebar() {
 
         {GROUP_SAVING_ENABLED ? (
           <div className="mt-5 space-y-1">
-            <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">Group</p>
+            <p className="px-3 pb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Group</p>
             {groupNav.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
                 {({ isActive }) => (
@@ -94,7 +94,7 @@ export function Sidebar() {
 
         {!isGroupRoute && nextGoal ? (
           <div className="mt-5 border-t border-sidebar-border/70 px-2 pt-4">
-            <p className="text-xs font-medium text-muted-foreground">Next goal</p>
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Next goal</p>
             <NavLink
               to="/vault"
               className="group mt-2 flex items-center gap-2.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
@@ -123,10 +123,10 @@ export function Sidebar() {
             <NavLink
               to="/group"
               aria-label={`Group saving: ${formatMoney(groupTotals.circleTotal)} saved across ${groupTotals.loadedCircles.length} circles`}
-              className="group block rounded-xl border border-sidebar-border bg-card/75 p-3.5 transition-colors hover:border-primary/20 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="group block rounded-md border border-sidebar-border bg-card/75 p-3.5 transition-colors hover:border-primary/30 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-muted-foreground">Group saving</p>
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Group saving</p>
                 <ArrowUpRight className="size-3.5 text-muted-foreground/60 transition-colors group-hover:text-primary" />
               </div>
               <p className="num mt-1.5 text-[17px] font-semibold tracking-[-0.02em]">
@@ -147,10 +147,10 @@ export function Sidebar() {
             aria-label={`${formatDate(new Date(), "month")} budget: ${
               overBudget ? `${formatMoney(Math.abs(budget.remaining))} over` : `${formatMoney(budget.remaining)} left`
             }`}
-            className="group block rounded-xl border border-sidebar-border bg-card/75 p-3.5 transition-colors hover:border-primary/20 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="group block rounded-md border border-sidebar-border bg-card/75 p-3.5 transition-colors hover:border-primary/30 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-muted-foreground">{formatDate(new Date(), "month")} budget</p>
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">{formatDate(new Date(), "month")} budget</p>
               <ArrowUpRight className="size-3.5 text-muted-foreground/60 transition-colors group-hover:text-primary" />
             </div>
             <p className="num mt-1.5 text-[17px] font-semibold tracking-[-0.02em]">
@@ -181,9 +181,9 @@ export function Sidebar() {
           title="Settings"
           className={({ isActive }) =>
             cn(
-              "group flex items-center gap-2.5 rounded-xl p-2 transition-colors",
+              "group flex items-center gap-2.5 rounded-md p-2 transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70",
-              isActive ? "bg-primary/[0.075]" : "hover:bg-card/70",
+              isActive ? "bg-accent" : "hover:bg-accent/60",
             )
           }
         >

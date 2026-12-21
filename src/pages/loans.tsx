@@ -99,7 +99,7 @@ export function LoansPage() {
       />
 
       {workspace.circles.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-border/80 bg-card/50 px-5 py-12 text-center">
+        <section className="rounded-lg border border-dashed border-border/80 bg-card/50 px-5 py-12 text-center">
           <HandCoins className="mx-auto size-6 text-muted-foreground" />
           <h2 className="mt-3 text-[15px] font-semibold">Loans live inside a circle</h2>
           <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -165,7 +165,7 @@ export function LoansPage() {
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+            <div className="overflow-hidden rounded-lg border border-border/80 bg-card">
               <Table>
                 <TableHeader>
                   <TableRow className="border-border/60 hover:bg-transparent">
@@ -331,7 +331,7 @@ export function LoansPage() {
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-px overflow-hidden rounded-xl border border-border/70 bg-border/60 sm:grid-cols-3">
+              <div className="mt-4 grid gap-px overflow-hidden rounded-md border border-border/70 bg-border/60 sm:grid-cols-3">
                 <div className="bg-card p-3">
                   <p className="text-xs text-muted-foreground">Interest</p>
                   <p className="num mt-1 text-[15px] font-semibold">{formatMoney(calcInterest)}</p>

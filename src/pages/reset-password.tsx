@@ -52,7 +52,7 @@ export function ResetPasswordPage() {
         <ThemeToggle />
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-10">
-        <section className="w-full max-w-[420px] rounded-2xl border border-border/80 bg-card p-5 sm:p-6">
+        <section className="w-full max-w-[420px] rounded-lg border border-border/80 bg-card p-5 sm:p-6">
           {done ? (
             <div className="space-y-4 text-center">
               <CheckCircle2 className="mx-auto size-9 text-emerald-600 dark:text-emerald-300" />

@@ -138,7 +138,7 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
         <section className="space-y-6">
           <div className="space-y-3">
             <p className="text-xs font-medium text-muted-foreground">Personal saving · Group saving</p>
-            <h1 className="max-w-lg text-[30px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[38px]">
+            <h1 className="max-w-lg text-[32px] font-medium leading-[1.08] tracking-[-0.03em] sm:text-[40px]">
               Your money, in two clear places.
             </h1>
             <p className="max-w-lg text-[15px] leading-relaxed text-muted-foreground">
@@ -149,7 +149,7 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
 
           <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
             {highlights.map((item) => (
-              <li key={item.title} className="flex items-start gap-3 rounded-xl border border-border/70 bg-card/60 p-3.5">
+              <li key={item.title} className="flex items-start gap-3 rounded-md border border-border/70 bg-card/60 p-3.5">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <item.icon className="size-4" />
                 </span>
@@ -164,10 +164,10 @@ export function AuthPage({ defaultMode = "signin" }: { defaultMode?: Mode }) {
           </ul>
         </section>
 
-        <section className="w-full rounded-2xl border border-border/80 bg-card p-5 sm:p-6">
+        <section className="w-full rounded-lg border border-border/80 bg-card p-5 sm:p-6">
           {sent ? (
             <div className="space-y-5">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="flex size-11 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Mail className="size-5" />
               </span>
               <div className="space-y-2">

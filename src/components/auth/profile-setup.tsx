@@ -60,12 +60,12 @@ export function ProfileSetup({ email, userId }: { email: string; userId: string 
       </header>
 
       <main className="mx-auto flex w-full max-w-[540px] flex-1 items-center px-4 py-10">
-        <section className="w-full rounded-2xl border border-border/80 bg-card p-5 sm:p-7">
+        <section className="w-full rounded-lg border border-border/80 bg-card p-5 sm:p-7">
           <div className="flex items-center gap-4">
             <ProfileAvatar seed={seed} name={cleanName || suggested} size="xl" className="size-16" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-muted-foreground">Finish your profile</p>
-              <h1 className="mt-1 text-[23px] font-semibold leading-[1.15] tracking-[-0.035em]">
+              <h1 className="mt-1 text-[24px] font-medium leading-[1.15] tracking-[-0.025em]">
                 What should we call you?
               </h1>
             </div>

@@ -212,7 +212,7 @@ export function BudgetPage() {
         />
       </div>
 
-      <section className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
+      <section className="rounded-lg border border-border/80 bg-card p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-[15px] font-semibold tracking-[-0.015em]">Method</h2>
@@ -234,7 +234,7 @@ export function BudgetPage() {
                   className={cn(
                     "rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                     selected
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "bg-primary-solid text-primary-solid-foreground"
                       : "text-muted-foreground hover:bg-card hover:text-foreground",
                   )}
                 >
@@ -281,7 +281,7 @@ export function BudgetPage() {
             const bucketPct = (bucketSpent / Math.max(1, bucketCap)) * 100
             const target = targets[bucket]
             return (
-              <section key={bucket} className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+              <section key={bucket} className="overflow-hidden rounded-lg border border-border/80 bg-card">
                 <div className="flex flex-col gap-2 border-b border-border/60 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:px-5">
                   <div className="flex items-start gap-2.5">
                     <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", bucketMeta[bucket].color)} />
@@ -400,7 +400,7 @@ export function BudgetPage() {
             )
           })}
 
-          <section className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+          <section className="overflow-hidden rounded-lg border border-border/80 bg-card">
             <div className="flex flex-col gap-2 border-b border-border/60 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:px-5">
               <div className="flex items-start gap-2.5">
                 <span className="mt-1.5 size-2 shrink-0 rounded-full bg-chart-3" />
@@ -487,7 +487,7 @@ export function BudgetPage() {
                 aria-pressed={budget.rolloverMode === "rollover"}
                 onClick={() => setMode("rollover")}
                 className={cn(
-                  "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                  "flex w-full items-start gap-3 rounded-md border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   budget.rolloverMode === "rollover"
                     ? "border-primary/30 bg-primary/[0.04]"
                     : "border-border/70 hover:border-border",
@@ -508,7 +508,7 @@ export function BudgetPage() {
                 aria-pressed={budget.rolloverMode === "sweep"}
                 onClick={() => setMode("sweep")}
                 className={cn(
-                  "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                  "flex w-full items-start gap-3 rounded-md border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   budget.rolloverMode === "sweep"
                     ? "border-primary/30 bg-primary/[0.04]"
                     : "border-border/70 hover:border-border",

@@ -48,8 +48,8 @@ export function JoinGroupPage() {
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md items-center">
-      <div className="w-full rounded-2xl border border-border/80 bg-card p-6 text-center sm:p-8">
-        <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+      <div className="w-full rounded-lg border border-border/80 bg-card p-6 text-center sm:p-8">
+        <span className="mx-auto flex size-11 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
           <UsersRound className="size-5" />
         </span>
 

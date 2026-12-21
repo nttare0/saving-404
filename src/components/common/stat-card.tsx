@@ -24,18 +24,20 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border/80 bg-card p-4 sm:p-5",
-        accent && "border-primary/20 bg-primary/[0.035]",
+        "group relative overflow-hidden rounded-lg border border-border bg-card p-4 text-card-foreground",
+        accent && "border-primary/30 bg-primary/[0.035]",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
+        <p className="font-mono text-[10px] font-medium uppercase leading-4 tracking-[0.08em] text-muted-foreground">
+          {label}
+        </p>
         {Icon ? (
           <span
             className={cn(
-              "flex size-7 items-center justify-center rounded-lg border border-border/70 bg-background/70 text-muted-foreground sm:size-8",
-              accent && "border-primary/15 bg-primary/10 text-primary",
+              "flex size-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground",
+              accent && "border-primary/25 bg-primary/10 text-primary",
             )}
           >
             <Icon className="size-4" strokeWidth={1.7} aria-hidden="true" />
@@ -43,13 +45,13 @@ export function StatCard({
         ) : null}
       </div>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1.5">
-        <p className="num text-[22px] font-semibold leading-none tracking-[-0.04em] text-foreground lg:text-[24px] xl:text-[26px]">
+        <p className="num text-[24px] font-medium leading-none tracking-[-0.03em] text-foreground">
           {value}
         </p>
         {delta ? (
           <span
             className={cn(
-              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium sm:text-xs",
+              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.06em]",
               deltaTone === "positive" && "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
               deltaTone === "negative" && "bg-rose-500/10 text-rose-700 dark:text-rose-300",
               deltaTone === "neutral" && "bg-muted text-muted-foreground",
@@ -66,7 +68,7 @@ export function StatCard({
           </span>
         ) : null}
       </div>
-      {hint ? <div className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">{hint}</div> : null}
+      {hint ? <div className="mt-2 text-sm leading-relaxed text-muted-foreground">{hint}</div> : null}
     </div>
   )
 }

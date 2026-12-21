@@ -137,7 +137,7 @@ export function SearchDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[16%] max-w-[520px] translate-y-0 gap-0 overflow-hidden rounded-2xl border-border/80 p-0">
+      <DialogContent className="top-[16%] max-w-[520px] translate-y-0 gap-0 overflow-hidden rounded-lg border-border/80 p-0">
         <DialogTitle className="sr-only">Search Saving 404</DialogTitle>
         <DialogDescription className="sr-only">
           Jump to a page, goal, category, or record.

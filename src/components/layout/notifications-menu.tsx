@@ -109,7 +109,7 @@ export function NotificationsMenu() {
           ) : null}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[320px] max-w-[calc(100vw-1rem)] rounded-xl p-0">
+      <DropdownMenuContent align="end" className="w-[320px] max-w-[calc(100vw-1rem)] rounded-md p-0">
         <div className="flex items-center justify-between border-b border-border/60 px-3.5 py-2.5">
           <p className="text-sm font-semibold">Alerts</p>
           <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">

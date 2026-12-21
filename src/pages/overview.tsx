@@ -178,7 +178,7 @@ export function OverviewPage() {
         >
           {hasBudget ? (
           <>
-          <div className="rounded-xl bg-muted/40 p-4">
+          <div className="rounded-md bg-muted/40 p-4">
             <div className="flex items-end justify-between gap-3">
               <div>
                 <p className="text-xs text-muted-foreground">Left to spend</p>
@@ -249,7 +249,7 @@ export function OverviewPage() {
           </div>
           </>
           ) : (
-            <div className="rounded-xl bg-muted/40 p-4">
+            <div className="rounded-md bg-muted/40 p-4">
               <p className="text-sm font-medium">No budget yet</p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 Add your income and a few limits to see what is left each month.
@@ -287,7 +287,7 @@ export function OverviewPage() {
                   disabled={done}
                   onClick={() => openAdd(goal.id)}
                   aria-label={done ? `${goal.name} is fully funded` : `Save money toward ${goal.name}`}
-                  className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-default disabled:hover:bg-transparent"
+                  className="group flex w-full items-center gap-3 rounded-md px-2.5 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-default disabled:hover:bg-transparent"
                 >
                   <span
                     className={cn(
@@ -346,7 +346,7 @@ export function OverviewPage() {
                 </p>
                 <Link
                   to="/vault"
-                  className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-md bg-primary-solid px-4 text-sm font-medium text-primary-solid-foreground transition-colors hover:bg-primary-solid-hover"
                 >
                   New goal <ArrowRight className="size-3.5" />
                 </Link>

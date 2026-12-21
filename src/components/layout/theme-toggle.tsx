@@ -15,7 +15,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon"
       onClick={toggleTheme}
       className={cn(
-        "relative size-9 rounded-lg text-muted-foreground hover:text-foreground",
+        "relative size-9 rounded-md text-muted-foreground hover:text-foreground",
         className,
       )}
       aria-label={label}

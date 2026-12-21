@@ -180,10 +180,10 @@ export function SettingsPage() {
       />
 
       <div className="grid gap-5 lg:grid-cols-[172px_minmax(0,1fr)] xl:grid-cols-[192px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-20 lg:self-start">
           <nav
             aria-label="Settings sections"
-            className="flex flex-wrap gap-1 rounded-xl border border-border/70 bg-card p-1.5 lg:flex-col"
+            className="flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1.5 lg:flex-col"
           >
             {settingsSections.map((section) => {
               const active = activeSection === section.id
@@ -194,10 +194,10 @@ export function SettingsPage() {
                   onClick={() => setActiveSection(section.id)}
                   aria-current={active ? "location" : undefined}
                   className={cn(
-                    "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 lg:w-full",
+                    "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 lg:w-full",
                     active
-                      ? "bg-muted/70 text-foreground"
-                      : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                   )}
                 >
                   <section.icon
@@ -223,7 +223,7 @@ export function SettingsPage() {
                 </span>
               }
             >
-              <div className="mb-4 flex items-center gap-3 rounded-xl border border-border/60 bg-muted/25 p-3.5">
+              <div className="mb-4 flex items-center gap-3 rounded-md border border-border/60 bg-muted/25 p-3.5">
                 <ProfileAvatar
                   seed={avatarSeed}
                   name={name || workspace.profile.name}
@@ -332,11 +332,14 @@ export function SettingsPage() {
                       className={cn(
                         "inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                         selected
-                          ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
-                          : "text-muted-foreground hover:text-foreground",
+                          ? "bg-primary/[0.08] text-foreground ring-1 ring-primary/30"
+                          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                       )}
                     >
-                      <option.icon className="size-4" aria-hidden="true" />
+                      <option.icon
+                        className={cn("size-4", selected && "text-primary")}
+                        aria-hidden="true"
+                      />
                       {option.label}
                     </button>
                   )
@@ -387,7 +390,7 @@ export function SettingsPage() {
             >
               {configured && user ? (
                 <div className="space-y-3">
-                  <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/20 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 rounded-md border border-border/60 bg-muted/20 p-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{user.email}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">Email and password</p>
@@ -449,7 +452,7 @@ export function SettingsPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/20 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 rounded-md border border-border/60 bg-muted/20 p-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="text-sm font-medium">Local workspace</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">No cloud account connected.</p>
@@ -470,8 +473,8 @@ export function SettingsPage() {
               description="Back up your workspace, restore a backup, or start fresh."
             >
               <div className="space-y-3">
-                <div className="rounded-xl border border-border/60 bg-muted/20 px-3.5 py-3.5">
-                  <p className="text-xs font-medium">Saved records</p>
+                <div className="rounded-md border border-border/60 bg-muted/20 px-3.5 py-3.5">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Saved records</p>
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
                     {[
                       { label: "Goals", value: workspace.goals.length },
@@ -480,7 +483,7 @@ export function SettingsPage() {
                       { label: "Expenses", value: workspace.expenses.length },
                     ].map((item) => (
                       <div key={item.label}>
-                        <dt className="text-xs text-muted-foreground">{item.label}</dt>
+                        <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">{item.label}</dt>
                         <dd className="num mt-0.5 text-sm font-medium">{item.value}</dd>
                       </div>
                     ))}

@@ -92,7 +92,7 @@ export function ContributionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-2xl border-border/80 p-0 sm:max-w-[480px]">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-lg border-border/80 p-0 sm:max-w-[480px]">
         <form onSubmit={submit}>
           <DialogHeader className="border-b border-border/60 px-5 py-4 text-left">
             <DialogTitle className="flex items-center gap-2 text-[17px] tracking-[-0.02em]">
@@ -183,7 +183,7 @@ export function ContributionDialog({
             </div>
 
             {member ? (
-              <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
+              <div className="rounded-md border border-border/70 bg-muted/40 p-3">
                 <div className="flex items-center gap-2.5">
                   <MemberAvatar name={member.name} tone={member.tone} size="sm" />
                   <div className="min-w-0">

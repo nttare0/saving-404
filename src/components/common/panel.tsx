@@ -16,11 +16,15 @@ export function Panel({
   bodyClassName?: string
 }) {
   return (
-    <section className={cn("rounded-2xl border border-border/80 bg-card", className)}>
+    <section className={cn("overflow-hidden rounded-lg border border-border bg-card text-card-foreground", className)}>
       {title || action ? (
-        <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3.5 sm:px-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
           <div className="min-w-0 space-y-1">
-            {title ? <h2 className="text-[15px] font-semibold tracking-[-0.015em]">{title}</h2> : null}
+            {title ? (
+              <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.08em] text-foreground">
+                {title}
+              </h2>
+            ) : null}
             {description ? (
               <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
             ) : null}
@@ -28,14 +32,14 @@ export function Panel({
           {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
         </div>
       ) : null}
-      <div className={cn("px-4 pb-4 pt-3 sm:px-5 sm:pb-5", bodyClassName)}>{children}</div>
+      <div className={cn("px-4 py-4 sm:px-5", bodyClassName)}>{children}</div>
     </section>
   )
 }
 
 export function SectionLabel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn("text-xs font-medium text-muted-foreground", className)}>
+    <p className={cn("font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground", className)}>
       {children}
     </p>
   )

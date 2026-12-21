@@ -76,7 +76,7 @@ export function CircleDetailPage() {
 
   if (!circle || !data) {
     return (
-      <div className="rounded-2xl border border-border/80 bg-card p-10 text-center">
+      <div className="rounded-lg border border-border/80 bg-card p-10 text-center">
         <p className="text-[15px] font-medium">This circle could not be found</p>
         <p className="mt-1 text-sm text-muted-foreground">
           It may have been removed, or the link is out of date.
@@ -162,7 +162,7 @@ export function CircleDetailPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-primary/15 bg-[linear-gradient(150deg,color-mix(in_oklab,var(--primary)_8%,var(--card)),var(--card))] p-4">
+        <div className="rounded-lg border border-primary/15 bg-[linear-gradient(150deg,color-mix(in_oklab,var(--primary)_8%,var(--card)),var(--card))] p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-muted-foreground">Circle balance</p>
             <CircleMark color={circle.color} className="size-7 rounded-lg" />
@@ -172,13 +172,13 @@ export function CircleDetailPage() {
             {stats.paidMembers} of {stats.memberCount} members fully paid
           </p>
         </div>
-        <div className="rounded-2xl border border-border/80 bg-card p-4">
+        <div className="rounded-lg border border-border/80 bg-card p-4">
           <p className="text-xs font-medium text-muted-foreground">Expected by now</p>
           <p className="num mt-3 text-[21px] font-semibold tracking-[-0.03em]">{formatMoney(stats.expected)}</p>
           <ProgressBar value={stats.progress} className="mt-2.5 h-1" label="Circle collection progress" />
           <p className="num mt-1.5 text-xs text-muted-foreground">{formatPercent(stats.progress)} collected</p>
         </div>
-        <div className="rounded-2xl border border-border/80 bg-card p-4">
+        <div className="rounded-lg border border-border/80 bg-card p-4">
           <p className="text-xs font-medium text-muted-foreground">Next pot</p>
           <p className="num mt-3 text-[21px] font-semibold tracking-[-0.03em]">{formatDate(circle.nextPayout.date)}</p>
           <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -192,17 +192,17 @@ export function CircleDetailPage() {
 
       <Tabs defaultValue="members" className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <TabsList className="no-scrollbar h-9 w-full justify-start overflow-x-auto rounded-lg bg-muted/60 p-1 sm:w-auto">
-            <TabsTrigger value="members" className="gap-1.5 px-3 text-sm">
+          <TabsList className="no-scrollbar w-full justify-start gap-5 overflow-x-auto border-b border-border sm:w-auto">
+            <TabsTrigger value="members" className="gap-1.5">
               <UsersRound className="size-3.5" /> Members
             </TabsTrigger>
-            <TabsTrigger value="contributions" className="gap-1.5 px-3 text-sm">
+            <TabsTrigger value="contributions" className="gap-1.5">
               <ReceiptText className="size-3.5" /> Contributions
             </TabsTrigger>
-            <TabsTrigger value="loans" className="gap-1.5 px-3 text-sm">
+            <TabsTrigger value="loans" className="gap-1.5">
               <HandCoins className="size-3.5" /> Loans
             </TabsTrigger>
-            <TabsTrigger value="schedule" className="gap-1.5 px-3 text-sm">
+            <TabsTrigger value="schedule" className="gap-1.5">
               <CalendarDays className="size-3.5" /> Schedule
             </TabsTrigger>
           </TabsList>
@@ -234,7 +234,7 @@ export function CircleDetailPage() {
             </div>
           </Panel>
 
-          <div className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+          <div className="overflow-hidden rounded-lg border border-border/80 bg-card">
             <Table>
               <TableHeader>
                 <TableRow className="border-border/60 hover:bg-transparent">
@@ -302,7 +302,7 @@ export function CircleDetailPage() {
         </TabsContent>
 
         <TabsContent value="contributions" className="mt-0 focus-visible:ring-0">
-          <div className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+          <div className="overflow-hidden rounded-lg border border-border/80 bg-card">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-4 py-3.5">
               <div>
                 <h2 className="text-sm font-semibold">Contribution ledger</h2>
@@ -372,7 +372,7 @@ export function CircleDetailPage() {
           {loans.length ? (
             <div className="grid gap-3 md:grid-cols-2">
               {loans.map((loan) => (
-                <div key={loan.id} className="rounded-2xl border border-border/80 bg-card p-4">
+                <div key={loan.id} className="rounded-lg border border-border/80 bg-card p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <MemberAvatar name={loan.borrowerName} tone="slate" size="sm" />
@@ -383,7 +383,7 @@ export function CircleDetailPage() {
                     </div>
                     <LoanStatusBadge status={loan.status} />
                   </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-muted/40 p-2.5">
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-md bg-muted/40 p-2.5">
                     <div>
                       <p className="text-xs text-muted-foreground">Principal</p>
                       <p className="num mt-0.5 text-xs font-medium">{formatMoney(loan.principal)}</p>
@@ -433,7 +433,7 @@ export function CircleDetailPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-border p-8 text-center">
+            <div className="rounded-lg border border-dashed border-border p-8 text-center">
               <p className="text-sm font-medium">No loans from this circle yet</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Lend to a member and set a simple interest rate and term.

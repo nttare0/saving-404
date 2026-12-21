@@ -108,7 +108,7 @@ export function VaultPage() {
         }
       />
 
-      <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6">
+      <section className="rounded-lg border border-border/80 bg-card p-5 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs font-medium text-muted-foreground">Total saved</p>
@@ -163,7 +163,7 @@ export function VaultPage() {
               const pace = Math.max(0, (goal.target - goal.saved) / monthsLeft)
               const done = goal.saved >= goal.target
               return (
-                <div key={goal.id} className="rounded-xl border border-border/70 bg-card p-4">
+                <div key={goal.id} className="rounded-md border border-border/70 bg-card p-4">
                   <div className="flex items-start gap-3">
                     <span
                       className={cn(

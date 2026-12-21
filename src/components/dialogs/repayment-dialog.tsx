@@ -52,7 +52,7 @@ export function RepaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-2xl border-border/80 p-0 sm:max-w-[440px]">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-lg border-border/80 p-0 sm:max-w-[440px]">
         <form onSubmit={submit}>
           <DialogHeader className="border-b border-border/60 px-5 py-4 text-left">
             <DialogTitle className="flex items-center gap-2 text-[17px] tracking-[-0.02em]">
@@ -95,7 +95,7 @@ export function RepaymentDialog({
               })}
             </div>
 
-            <div className="rounded-xl border border-border/70 bg-muted/40 p-3.5">
+            <div className="rounded-md border border-border/70 bg-muted/40 p-3.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Repaid after this entry</span>
                 <span className="num font-medium">

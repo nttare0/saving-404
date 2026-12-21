@@ -104,7 +104,7 @@ export function CircleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={contentRef}
-        className="max-h-[92dvh] overflow-y-auto rounded-2xl border-border/80 p-0 sm:max-w-[520px]"
+        className="max-h-[92dvh] overflow-y-auto rounded-lg border-border/80 p-0 sm:max-w-[520px]"
       >
         <form onSubmit={submit}>
           <DialogHeader className="border-b border-border/60 px-5 py-4 text-left">
@@ -179,7 +179,7 @@ export function CircleDialog({
               </div>
 
               {workspace.members.length ? (
-                <div className="grid max-h-[176px] gap-1 overflow-y-auto rounded-xl border border-border/70 p-1.5">
+                <div className="grid max-h-[176px] gap-1 overflow-y-auto rounded-md border border-border/70 p-1.5">
                   {workspace.members.map((member) => {
                     const checked = memberIds.includes(member.id)
                     return (
@@ -200,12 +200,12 @@ export function CircleDialog({
                   })}
                 </div>
               ) : (
-                <p className="rounded-xl border border-dashed border-border/80 px-3 py-3 text-sm text-muted-foreground">
+                <p className="rounded-md border border-dashed border-border/80 px-3 py-3 text-sm text-muted-foreground">
                   No people yet. Add the first member below.
                 </p>
               )}
 
-              <div className="rounded-xl border border-border/70 bg-muted/20 p-2.5">
+              <div className="rounded-md border border-border/70 bg-muted/20 p-2.5">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <UserPlus className="size-3.5" />
                   Add a person
