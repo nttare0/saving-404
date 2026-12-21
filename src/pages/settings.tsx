@@ -40,7 +40,7 @@ const themeOptions = [
     icon: Sun,
     preview: "bg-white border-zinc-200",
     bar: "bg-zinc-200",
-    accent: "bg-violet-500",
+    accent: "bg-blue-600",
   },
   {
     value: "dark" as const,
@@ -48,7 +48,7 @@ const themeOptions = [
     icon: Moon,
     preview: "bg-zinc-950 border-zinc-800",
     bar: "bg-zinc-800",
-    accent: "bg-violet-400",
+    accent: "bg-blue-400",
   },
   {
     value: "system" as const,
@@ -57,7 +57,7 @@ const themeOptions = [
     preview:
       "bg-[linear-gradient(115deg,#ffffff_0%,#ffffff_49%,#18181b_50%,#18181b_100%)] border-zinc-300 dark:border-zinc-700",
     bar: "bg-zinc-300 dark:bg-zinc-700",
-    accent: "bg-violet-500",
+    accent: "bg-blue-600",
   },
 ]
 

@@ -42,8 +42,17 @@ export function ProfileAvatar({
   const gradientId = `profile-avatar-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`
   const displayName = name?.trim() ?? ""
   const hash = hashSeed(seed)
-  const hue = hash % 360
-  const secondHue = (hue + 42 + ((hash >>> 7) % 96)) % 360
+  // Keep the generated faces inside the app's blue, teal, green, amber and
+  // rose range so no account gets a violet picture.
+  const gradients = [
+    ["hsl(210 78% 52%)", "hsl(232 68% 34%)"],
+    ["hsl(190 70% 46%)", "hsl(207 74% 32%)"],
+    ["hsl(160 58% 44%)", "hsl(181 62% 30%)"],
+    ["hsl(36 84% 55%)", "hsl(21 76% 40%)"],
+    ["hsl(345 72% 56%)", "hsl(331 64% 38%)"],
+    ["hsl(250 62% 55%)", "hsl(231 66% 35%)"],
+  ] as const
+  const [gradientFrom, gradientTo] = gradients[hash % gradients.length]
   const cells = Array.from({ length: 5 }, (_, y) =>
     Array.from({ length: 5 }, (_, x) => {
       const sourceX = x > 2 ? 4 - x : x
@@ -66,8 +75,8 @@ export function ProfileAvatar({
       <svg viewBox="0 0 40 40" className="size-full" role="presentation">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={`hsl(${hue} 68% 54%)`} />
-            <stop offset="100%" stopColor={`hsl(${secondHue} 65% 34%)`} />
+            <stop offset="0%" stopColor={gradientFrom} />
+            <stop offset="100%" stopColor={gradientTo} />
           </linearGradient>
         </defs>
         <rect width="40" height="40" fill={`url(#${gradientId})`} />

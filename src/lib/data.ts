@@ -4,11 +4,14 @@ export type Framework = "50/30/20" | "zero-based"
 export type RolloverMode = "rollover" | "sweep"
 export type LoanStatus = "active" | "partial" | "overdue" | "settled"
 
+export const memberTones = ["blue", "teal", "cyan", "amber", "rose", "slate", "emerald"] as const
+export type MemberTone = (typeof memberTones)[number]
+
 export type Member = {
   id: string
   name: string
   phone: string
-  tone: "violet" | "blue" | "teal" | "amber" | "rose" | "slate" | "indigo" | "emerald"
+  tone: MemberTone
 }
 
 export type Cycle = {
