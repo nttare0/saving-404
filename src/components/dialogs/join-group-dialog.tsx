@@ -64,7 +64,7 @@ export function JoinGroupDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-2xl border-border/80 p-0 sm:max-w-[440px]">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-lg border-border/80 p-0 sm:max-w-[440px]">
         <form onSubmit={submit}>
           <DialogHeader className="border-b border-border/60 px-5 py-4 text-left">
             <DialogTitle className="flex items-center gap-2 text-[17px] tracking-[-0.02em]">
@@ -112,7 +112,7 @@ export function JoinGroupDialog({
               ) : null}
             </div>
 
-            <div className="rounded-xl border border-emerald-500/15 bg-emerald-500/[0.035] px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
+            <div className="rounded-md border border-emerald-500/15 bg-emerald-500/[0.035] px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
               Joining adds the group&apos;s circle and its ledger to your workspace. Your personal
               goals, budget, expenses and other circles stay private.
             </div>

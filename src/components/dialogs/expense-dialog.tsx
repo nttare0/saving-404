@@ -80,7 +80,7 @@ export function ExpenseDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[94dvh] overflow-hidden rounded-2xl border-border/80 p-0 max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl sm:max-w-[430px]">
+      <DialogContent className="max-h-[94dvh] overflow-hidden rounded-lg border-border/80 p-0 max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl sm:max-w-[430px]">
         <form onSubmit={submit} className="flex max-h-[94dvh] flex-col">
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/20 sm:hidden" />
           <DialogHeader className="shrink-0 px-5 py-4 text-left">
@@ -101,7 +101,7 @@ export function ExpenseDialog({
             <div className="space-y-1.5">
               <Label htmlFor="expense-category">What did you spend on?</Label>
               <Select value={categoryId} onValueChange={setCategoryId}>
-                <SelectTrigger id="expense-category" className="h-12 rounded-xl">
+                <SelectTrigger id="expense-category" className="h-12 rounded-md">
                   <SelectValue placeholder="Choose a category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -152,12 +152,12 @@ export function ExpenseDialog({
                 onChange={(event) => setNote(event.target.value)}
                 placeholder="Market run (optional)"
                 maxLength={60}
-                className="h-11 rounded-xl"
+                className="h-11 rounded-md"
               />
             </div>
 
             {category ? (
-              <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
+              <div className="rounded-md border border-border/70 bg-muted/40 p-3">
                 <div className="flex items-baseline justify-between text-[13px]">
                   <span className="text-muted-foreground">{category.name}</span>
                   <span className="num">

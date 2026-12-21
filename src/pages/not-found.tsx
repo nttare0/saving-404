@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button"
 
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-[48vh] flex-col items-start justify-center rounded-2xl border border-border/70 bg-card px-6 py-14 sm:px-10">
+    <div className="flex min-h-[48vh] flex-col items-start justify-center rounded-lg border border-border/70 bg-card px-6 py-14 sm:px-10">
       <p className="num text-xs font-medium text-muted-foreground">404</p>
-      <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">Page not found</h1>
+      <h1 className="mt-1 text-[26px] font-medium tracking-[-0.025em]">Page not found</h1>
       <p className="mt-2 max-w-[400px] text-sm leading-relaxed text-muted-foreground">
         That address does not match any page in Saving 404. Check the link, or go back home.
       </p>

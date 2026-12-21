@@ -31,8 +31,8 @@ export function Topbar() {
   )
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-xl">
-      <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-border bg-background">
+      <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <div className="shrink-0 lg:hidden">
           <Logo />
         </div>
@@ -45,7 +45,7 @@ export function Topbar() {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="group hidden h-9 w-[248px] items-center gap-2 rounded-lg border border-border/80 bg-card/70 px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:flex"
+            className="group hidden h-9 w-[248px] items-center gap-2 rounded-md border border-input bg-field px-3 text-left text-sm text-muted-foreground transition-colors hover:border-ring/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 sm:flex"
           >
             <Search className="size-3.5" />
             <span className="flex-1">Search…</span>
@@ -56,7 +56,7 @@ export function Topbar() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 rounded-lg text-muted-foreground hover:text-foreground sm:hidden"
+            className="size-9 rounded-md text-muted-foreground hover:text-foreground sm:hidden"
             onClick={() => setSearchOpen(true)}
             aria-label="Search"
           >
@@ -72,7 +72,7 @@ export function Topbar() {
             location.pathname.startsWith("/loans") || workspace.circles.length === 0 ? null : (
               <Button
                 onClick={() => setCircleOpen(true)}
-                className="ml-0.5 hidden h-9 rounded-lg px-3.5 shadow-[0_6px_18px_-12px_var(--primary)] lg:inline-flex"
+                className="ml-0.5 hidden h-9 rounded-md px-3.5 lg:inline-flex"
                 aria-label="Start a circle"
               >
                 <Plus className="size-4" />
@@ -82,7 +82,7 @@ export function Topbar() {
           ) : (
             <Button
               onClick={() => setAddMoneyOpen(true)}
-              className="ml-0.5 hidden h-9 rounded-lg px-3.5 shadow-[0_6px_18px_-12px_var(--primary)] lg:inline-flex"
+              className="ml-0.5 hidden h-9 rounded-md px-3.5 lg:inline-flex"
               aria-label="Save money"
             >
               <Plus className="size-4" />

@@ -9,7 +9,7 @@ export function SyncBanner() {
   return (
     <div
       role="status"
-      className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-3 text-sm text-amber-800 dark:text-amber-200"
+      className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-md border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-3 text-sm text-amber-800 dark:text-amber-200"
     >
       <div className="flex min-w-0 items-start gap-2.5">
         <CloudOff className="mt-0.5 size-4 shrink-0" />

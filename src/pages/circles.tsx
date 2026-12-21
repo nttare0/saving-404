@@ -75,7 +75,7 @@ export function CirclesPage() {
       </div>
 
       {circles.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-border/80 bg-card/50 px-5 py-12 text-center">
+        <section className="rounded-lg border border-dashed border-border/80 bg-card/50 px-5 py-12 text-center">
           <CircleMark className="mx-auto size-11" />
           <h2 className="mt-3 text-[15px] font-semibold">No circles yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -101,7 +101,7 @@ export function CirclesPage() {
               <Link
                 key={circle.id}
                 to={`/circles/${circle.id}`}
-                className={`group flex flex-col rounded-2xl border bg-card p-4 transition-colors hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:p-5 ${
+                className={`group flex flex-col rounded-lg border bg-card p-4 transition-colors hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:p-5 ${
                   circle.sharedGroupId
                     ? "border-emerald-500/25 hover:border-emerald-500/40"
                     : "border-border/80 hover:border-primary/25"
@@ -128,7 +128,7 @@ export function CirclesPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-xl border border-border/60 bg-muted/25 p-3">
+                <div className="mt-4 rounded-md border border-border/60 bg-muted/25 p-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="num text-[17px] font-semibold tracking-[-0.02em]">
                       {formatMoney(totalContributed)}
@@ -187,9 +187,9 @@ export function CirclesPage() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 p-6 text-center transition-colors hover:border-primary/40 hover:bg-primary/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-card/40 p-6 text-center transition-colors hover:border-primary/40 hover:bg-primary/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <span className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
               <Plus className="size-5" />
             </span>
             <span>
@@ -242,7 +242,7 @@ export function CirclesPage() {
         </Panel>
       ) : null}
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-border/70 bg-card/60 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
+      <div className="flex items-start gap-2.5 rounded-md border border-border/70 bg-card/60 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
         <UsersRound className="mt-0.5 size-4 shrink-0 text-primary" />
         <p>
           Contributions, arrears and interest come straight from the member ledger. Group money is

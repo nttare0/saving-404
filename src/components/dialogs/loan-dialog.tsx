@@ -107,7 +107,7 @@ export function LoanDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-2xl border-border/80 p-0 sm:max-w-[500px]">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-lg border-border/80 p-0 sm:max-w-[500px]">
         <form onSubmit={submit}>
           <DialogHeader className="border-b border-border/60 px-5 py-4 text-left">
             <DialogTitle className="flex items-center gap-2 text-[17px] tracking-[-0.02em]">
@@ -123,7 +123,7 @@ export function LoanDialog({
 
           <div className="space-y-4 px-5 py-5">
             {workspace.circles.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/80 px-4 py-8 text-center">
+              <div className="rounded-md border border-dashed border-border/80 px-4 py-8 text-center">
                 <p className="text-sm font-medium">Start a circle first</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Group loans need a circle to lend from. Your personal savings are never used.
@@ -240,7 +240,7 @@ export function LoanDialog({
               />
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-primary/15 bg-primary/[0.04] p-3.5">
+            <div className="space-y-2.5 rounded-md border border-primary/15 bg-primary/[0.04] p-3.5">
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Simple interest</span>
                 <span className="num font-medium text-foreground">{formatMoney(interest)}</span>

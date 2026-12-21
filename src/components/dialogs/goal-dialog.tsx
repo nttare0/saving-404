@@ -80,7 +80,7 @@ export function GoalDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[94dvh] overflow-hidden rounded-2xl border-border/80 p-0 max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl sm:max-w-[470px]">
+      <DialogContent className="max-h-[94dvh] overflow-hidden rounded-lg border-border/80 p-0 max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl sm:max-w-[470px]">
         <form onSubmit={submit} className="flex max-h-[94dvh] flex-col">
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/20 sm:hidden" />
 
@@ -113,7 +113,7 @@ export function GoalDialog({
                   />
                 </div>
 
-                <div className="rounded-2xl border border-primary/15 bg-primary/[0.04] px-4 py-4 text-center sm:hidden">
+                <div className="rounded-lg border border-primary/15 bg-primary/[0.04] px-4 py-4 text-center sm:hidden">
                   <p className="text-xs font-medium text-muted-foreground">
                     Amount to save
                   </p>
@@ -138,7 +138,7 @@ export function GoalDialog({
                         onClick={() => setAmount(value)}
                         aria-pressed={selected}
                         className={cn(
-                          "num h-11 rounded-xl px-1 text-[13px]",
+                          "num h-11 rounded-md px-1 text-[13px]",
                           selected && "border-primary/30 bg-primary/[0.06] text-primary",
                         )}
                       >
@@ -161,7 +161,7 @@ export function GoalDialog({
                             ? "Add two zeros"
                             : `Add ${key}`
                       }
-                      className="flex h-11 items-center justify-center rounded-xl border border-border/70 bg-card text-[18px] font-semibold text-foreground transition-colors active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                      className="flex h-11 items-center justify-center rounded-md border border-border/70 bg-card text-[18px] font-semibold text-foreground transition-colors active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                     >
                       {key === "back" ? <Delete className="size-4" /> : key}
                     </button>
@@ -179,7 +179,7 @@ export function GoalDialog({
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border/70 bg-muted/30 px-3 py-2.5 text-left transition-colors hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="flex w-full items-center gap-3 rounded-md border border-border/70 bg-muted/30 px-3 py-2.5 text-left transition-colors hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                 >
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card text-muted-foreground">
                     <ArrowLeft className="size-4" />
@@ -194,7 +194,7 @@ export function GoalDialog({
                 </button>
 
                 {workspace.goals.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border/80 px-4 py-6 text-center">
+                  <div className="rounded-md border border-dashed border-border/80 px-4 py-6 text-center">
                     <p className="text-sm font-medium">No goals yet</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       Create a goal first, then come back to add money.
@@ -228,7 +228,7 @@ export function GoalDialog({
                         disabled={done}
                         onClick={() => setGoalId(item.id)}
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-55",
+                          "flex w-full items-center gap-3 rounded-md border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-55",
                           selected
                             ? "border-primary/30 bg-primary/[0.04]"
                             : "border-border/70 hover:border-border hover:bg-muted/30",
@@ -277,7 +277,7 @@ export function GoalDialog({
                         <span
                           className={cn(
                             "flex size-4 shrink-0 items-center justify-center rounded-full border",
-                            selected ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                            selected ? "border-primary-solid bg-primary-solid text-primary-solid-foreground" : "border-border",
                           )}
                         >
                           {selected ? <Check className="size-2.5" strokeWidth={3} /> : null}

@@ -19,7 +19,7 @@ export function CircleMark({
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-gradient-to-br",
+        "flex size-9 shrink-0 items-center justify-center rounded-md border border-border/60 bg-gradient-to-br",
         tones[color] ?? tones.blue,
         className,
       )}

@@ -81,10 +81,10 @@ export function ShareGroupCard({ circle }: { circle: Circle }) {
 
   if (!shared) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+      <div className="overflow-hidden rounded-lg border border-border/80 bg-card">
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
               <UserPlus className="size-4" />
             </span>
             <div className="min-w-0">
@@ -115,7 +115,7 @@ export function ShareGroupCard({ circle }: { circle: Circle }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-emerald-500/20 bg-card">
+    <div className="overflow-hidden rounded-lg border border-emerald-500/20 bg-card">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-emerald-500/15 bg-emerald-500/[0.045] px-4 py-3.5 sm:px-5">
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
@@ -143,7 +143,7 @@ export function ShareGroupCard({ circle }: { circle: Circle }) {
 
       <div className="space-y-3 p-4 sm:p-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-dashed border-emerald-500/35 bg-emerald-500/[0.04] px-4 py-3">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md border border-dashed border-emerald-500/35 bg-emerald-500/[0.04] px-4 py-3">
             <div className="min-w-0">
               <p className="text-xs font-medium text-emerald-700/80 dark:text-emerald-300/80">
                 Join code
@@ -167,7 +167,7 @@ export function ShareGroupCard({ circle }: { circle: Circle }) {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/30 px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/30 px-3.5 py-2.5">
           <span className="truncate font-mono text-xs text-muted-foreground">{link}</span>
           <button
             type="button"

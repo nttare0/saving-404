@@ -98,7 +98,7 @@ export function GroupPage() {
           }
         >
           {circles.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border/80 px-4 py-8 text-center">
+            <div className="rounded-md border border-dashed border-border/80 px-4 py-8 text-center">
               <CircleMark className="mx-auto" />
               <p className="mt-3 text-sm font-medium">No circles yet</p>
               <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
@@ -125,7 +125,7 @@ export function GroupPage() {
                   <Link
                     key={circle.circle.id}
                     to={`/circles/${circle.circle.id}`}
-                    className="block rounded-xl border border-border/70 p-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    className="block rounded-md border border-border/70 p-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   >
                     <div className="flex items-start gap-3">
                       <CircleMark color={circle.circle.color} />
@@ -175,7 +175,7 @@ export function GroupPage() {
             }
           >
             {openLoans.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/80 px-4 py-6 text-center">
+              <div className="rounded-md border border-dashed border-border/80 px-4 py-6 text-center">
                 <HandCoins className="mx-auto size-5 text-muted-foreground" />
                 <p className="mt-2 text-sm font-medium">No group loans</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -192,7 +192,7 @@ export function GroupPage() {
             ) : (
               <div className="space-y-2">
                 {visibleLoans.map((loan) => (
-                  <div key={loan.id} className="rounded-xl border border-border/70 p-3">
+                  <div key={loan.id} className="rounded-md border border-border/70 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{loan.borrowerName}</p>
@@ -220,7 +220,7 @@ export function GroupPage() {
             <div className="space-y-2">
               <Link
                 to="/vault"
-                className="flex items-start gap-3 rounded-xl border border-border/70 p-3 transition-colors hover:bg-muted/40"
+                className="flex items-start gap-3 rounded-md border border-border/70 p-3 transition-colors hover:bg-muted/40"
               >
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <PiggyBank className="size-4" />
@@ -232,7 +232,7 @@ export function GroupPage() {
                   </span>
                 </span>
               </Link>
-              <div className="flex items-start gap-3 rounded-xl border border-border/70 p-3">
+              <div className="flex items-start gap-3 rounded-md border border-border/70 p-3">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <UsersRound className="size-4" />
                 </span>

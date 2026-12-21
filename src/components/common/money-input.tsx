@@ -75,10 +75,10 @@ export function MoneyInput({
           if (large) event.currentTarget.select()
         }}
         className={cn(
-          "num border-input bg-background font-semibold tracking-[-0.01em] placeholder:font-medium placeholder:text-muted-foreground/60",
+          "num border-input bg-field font-semibold tracking-[-0.01em] placeholder:font-medium placeholder:text-muted-foreground/60",
           large
-            ? "h-16 rounded-xl pl-16 pr-4 text-[28px]"
-            : "h-11 rounded-lg pl-12 pr-3 text-[15px]",
+            ? "h-16 rounded-md pl-16 pr-4 text-[28px]"
+            : "h-11 rounded-md pl-12 pr-3 text-sm",
           className,
         )}
       />

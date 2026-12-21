@@ -20,7 +20,7 @@ function MobileTab({ item, forceActive }: { item: NavItem; forceActive?: boolean
       className={({ isActive }) => {
         const active = forceActive ?? isActive
         return cn(
-          "flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 pb-1.5 pt-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+          "flex min-w-0 flex-col items-center gap-0.5 rounded-md px-1 pb-1.5 pt-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
           active ? "text-primary" : "text-muted-foreground active:text-foreground",
         )
       }}
@@ -63,7 +63,7 @@ export function MobileNav() {
     <>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_-24px_rgb(17_12_28/0.35)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="mx-auto grid max-w-[520px] grid-cols-5 items-end gap-0.5 px-2 pt-1">
           {left.map((item) => (
@@ -76,7 +76,7 @@ export function MobileNav() {
             aria-label={isGroupRoute ? "Start a circle" : "Save money"}
             className="group flex min-w-0 flex-col items-center gap-0.5 pb-1.5 focus-visible:outline-none"
           >
-            <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--primary)] ring-4 ring-background transition-transform active:scale-95 group-focus-visible:ring-ring/40">
+            <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-primary-solid text-primary-solid-foreground ring-4 ring-background transition-transform active:scale-95 group-focus-visible:ring-ring/40">
               <Plus className="size-5" strokeWidth={2.4} />
             </span>
             <span className="text-[11px] font-semibold text-primary">
